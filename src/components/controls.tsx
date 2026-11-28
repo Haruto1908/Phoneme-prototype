@@ -6,7 +6,8 @@ import type { Role } from '../lib/auth'
 import type { Presenter } from '../types'
 import { CHILDREN, DEFAULT_REGION, childEntry, childReady, resolveChild, type ChildChoice, type Region } from '../lib/children'
 import { asset } from '../lib/media'
-import { ChartIcon, CheckIcon, ChevronDownIcon, DownloadIcon, GlobeIcon, LogoutIcon, MoonIcon, SunIcon } from './icons'
+import { ChartIcon, CheckIcon, ChevronDownIcon, DownloadIcon, GlobeIcon, LogoutIcon, MoonIcon, SpeakerIcon, SunIcon } from './icons'
+import { SoundCheck } from './SoundCheck'
 
 /** Round, raised icon button used across the top bar. */
 export function IconButton({ label, pressed, onClick, className, children }: { label: string; pressed?: boolean; onClick: () => void; className?: string; children: ReactNode }) {
@@ -253,6 +254,7 @@ const MODE_TONES: Record<Presenter, string> = {
 /** Account button in the top bar: opens a sheet with the email, language, theme, mode usage + CSV, and Log out. */
 export function AccountMenu({ email, role, lang, theme, usage, onTheme, onLang, onLogout, onManager, child, onChild }: AccountMenuProps) {
   const [open, setOpen] = useState(false)
+  const [check, setCheck] = useState(false)
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -364,6 +366,19 @@ export function AccountMenu({ email, role, lang, theme, usage, onTheme, onLang, 
             </>
           )}
 
+          {/* speaker + mic test and the video-call switch, for lessons and live demos */}
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false)
+              setCheck(true)
+            }}
+            className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-mint-bg text-sm font-extrabold text-mint-ink shadow-raise ring-1 ring-black/5 transition-transform hover:-translate-y-px active:translate-y-[2px] active:shadow-none dark:ring-white/10"
+          >
+            <SpeakerIcon level={2} className="h-5 w-5" />
+            {t('soundCheck', lang)}
+          </button>
+
           {onManager && (
             <button
               type="button"
@@ -388,6 +403,7 @@ export function AccountMenu({ email, role, lang, theme, usage, onTheme, onLang, 
           </button>
         </div>
       )}
+      {check && <SoundCheck lang={lang} onClose={() => setCheck(false)} />}
     </div>
   )
 }

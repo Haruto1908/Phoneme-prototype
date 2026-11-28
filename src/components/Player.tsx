@@ -8,6 +8,7 @@ import { createThFrontview, type ThFrontview } from '../animations/th-frontview.
 import { childPortrait, resolveChild, type ChildChoice } from '../lib/children'
 import { CloseIcon, MouthIcon, PlayIcon, ReplayIcon, TongueIcon } from './icons'
 import { ChildPicker, SectionTitle } from './controls'
+import { diag, errName } from '../lib/diag'
 
 export interface PlayerHandle {
   /** Must be called from the tap handler itself: iOS only lets media start with sound inside a user gesture. */
@@ -31,6 +32,9 @@ const FRONT_VIEWBOX = '126 94 148 166'
 const SPEED_MIN = 0.5
 const SPEED_MAX = 1
 const SPEED_STEP = 0.01
+/** A close-up whose picture has not moved for this long is nudged (play again), then skipped, so a lesson never hangs. */
+const STALL_RETRY_S = 5
+const STALL_SKIP_S = 10
 /** Tappable marks under the slider. */
 const SPEED_MARKS: [number, string][] = [
   [0.5, '½×'],
@@ -54,7 +58,7 @@ interface PlayerProps {
   onClose?: () => void
   /** Reports which item is playing (null when idle/done) so the chart can highlight the card. */
   onPlaying?: (id: string | null) => void
-  /** Show the speed slider (¼× ½× ¾× 1×) under the side and front views (practice mode). */
+  /** Show the speed slider (½×–1×) under the side and front views (practice mode). */
   speedControl?: boolean
 }
 
@@ -101,6 +105,10 @@ export function Player({ ref, lang, muted, volume, child, onChild, variant, idle
     if (!audioRef.current) {
       audioRef.current = new Audio()
       audioRef.current.preload = 'auto'
+      const el = audioRef.current
+      el.addEventListener('error', () => {
+        if (el.getAttribute('src')) diag(`tongue audio error ${el.error?.code ?? '?'} (${el.currentSrc.split('/').pop()})`)
+      })
     }
     return audioRef.current
   }
@@ -171,7 +179,10 @@ export function Player({ ref, lang, muted, volume, child, onChild, variant, idle
     v.play().then(
       () => setNeedsTap(false),
       (e: unknown) => {
-        if (e instanceof DOMException && e.name === 'NotAllowedError') setNeedsTap(true)
+        // AbortError: the source was replaced before it started (the next clip), nothing to do
+        if (e instanceof DOMException && e.name === 'AbortError') return
+        diag(`video ${clip.video} did not start: ${errName(e)}`)
+        setNeedsTap(true)
       },
     )
   }
@@ -322,6 +333,39 @@ export function Player({ ref, lang, muted, volume, child, onChild, variant, idle
 
   useImperativeHandle(ref, () => ({ start, stop }))
 
+  // Watchdog for the close-up: on a busy computer (a video call sharing the screen) a clip can stall without an
+  // error. If the picture stops moving, try playing again; if it is still stuck, go on to the next step.
+  useEffect(() => {
+    if (phase !== 'mouth') return
+    let last = -1
+    let still = 0
+    const id = window.setInterval(() => {
+      const v = videoRef.current
+      if (!v || v.paused || v.ended || clipDoneRef.current) {
+        still = 0
+        last = -1
+        return
+      }
+      if (v.currentTime !== last) {
+        last = v.currentTime
+        still = 0
+        return
+      }
+      still += 1
+      if (still === STALL_RETRY_S) {
+        diag(`video stalled at ${v.currentTime.toFixed(2)}s (ready ${v.readyState}, network ${v.networkState}); retrying`)
+        v.play().catch(() => {})
+      } else if (still >= STALL_SKIP_S) {
+        diag('video still stalled; skipped to the next step')
+        still = 0
+        clipFinished()
+      }
+    }, 1000)
+    return () => clearInterval(id)
+    // clipFinished reads refs only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase])
+
   // Another child chosen (picker, account menu or a language change under "Auto"): if the side view is on screen,
   // play it again with the new child so the change is seen at once.
   useEffect(() => {
@@ -374,7 +418,12 @@ export function Player({ ref, lang, muted, volume, child, onChild, variant, idle
           preload="auto"
           disablePictureInPicture
           onEnded={clipFinished}
-          onError={clipFinished}
+          onError={(e) => {
+            const v = e.currentTarget
+            if (!v.getAttribute('src')) return // stop() clears the source on purpose
+            diag(`video error ${v.error?.code ?? '?'} ${v.error?.message ?? ''} (${v.currentSrc.split('/').pop()})`)
+            clipFinished()
+          }}
           onPlaying={armClipTimer}
           onSeeked={armClipTimer}
           // `cover` so every clip fills the 16:9 stage edge to edge: Brooke's clips are 16:9 already (no change),
@@ -430,7 +479,7 @@ export function Player({ ref, lang, muted, volume, child, onChild, variant, idle
           <button
             type="button"
             aria-label={t('tapToPlay', lang)}
-            onClick={() => videoRef.current?.play().then(() => setNeedsTap(false), () => {})}
+            onClick={() => videoRef.current?.play().then(() => setNeedsTap(false), (e: unknown) => diag(`tap to play failed: ${errName(e)}`))}
             className={`absolute inset-0 m-auto flex h-24 w-24 items-center justify-center rounded-full bg-panel-strong/90 shadow-float ${c.ink}`}
           >
             <PlayIcon className="ml-1 h-12 w-12" />

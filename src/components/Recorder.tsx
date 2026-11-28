@@ -7,6 +7,8 @@ import { scoreRecording, unlockAudio } from '../lib/pronounce/analyze'
 import { allReferences, preloadReferences } from '../lib/pronounce/references'
 import { reasonKey, reasonText, SOUND_META, type ReasonKey } from '../lib/pronounce/reasons'
 import { attemptsApi, localVerdict, type AttemptVerdict } from '../lib/attempts'
+import { micConstraints, micErrorKey, type MicError } from '../lib/mic'
+import { diag, errName } from '../lib/diag'
 import { CompareIcon, MicIcon, ReplayIcon, StarIcon, StopIcon } from './icons'
 
 /** Longest recording we keep; a single sound is well under this. */
@@ -40,7 +42,7 @@ interface RecorderProps {
 }
 
 type Stage = 'idle' | 'recording' | 'analysing' | 'result'
-type ErrorKey = 'micDenied' | 'micUnsupported' | 'tooShort' | 'err.server'
+type ErrorKey = MicError | 'tooShort' | 'err.server'
 
 interface Result {
   verdict: AttemptVerdict
@@ -146,8 +148,10 @@ export function Recorder({ lang, host, target, sounds, muted, volume }: Recorder
     unlockAudio()
     stopPlayback()
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints() })
       streamRef.current = stream
+      const track = stream.getAudioTracks()[0]
+      if (track) track.onended = () => diag(`mic stopped by the system (${track.label})`)
       const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported(m))
       const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
       chunksRef.current = []
@@ -173,7 +177,8 @@ export function Recorder({ lang, host, target, sounds, muted, volume }: Recorder
       stopTimer.current = window.setTimeout(stopRecording, MAX_REC_MS)
     } catch (e) {
       releaseMic()
-      setError(e instanceof DOMException && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'micDenied' : 'micUnsupported')
+      diag(`mic failed: ${errName(e)}`)
+      setError(micErrorKey(e))
       setStage('idle')
     }
   }
@@ -224,7 +229,8 @@ export function Recorder({ lang, host, target, sounds, muted, volume }: Recorder
       setResult({ verdict, reason, url, blob })
       setStage('result')
       if (!muted) say(`${t(verdict.cheerKey, lang)} ${reasonText(reason, lang, host)}`, lang, volume)
-    } catch {
+    } catch (e) {
+      diag(`scoring failed: ${errName(e)}`)
       setError('err.server')
       setStage('idle')
     }

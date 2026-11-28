@@ -212,11 +212,16 @@ It is still an acoustic similarity heuristic, not a phonetic assessment; `src/li
 is isolated so it can be swapped for a speech-assessment API later without touching the
 baseline/stars logic.
 
+## Sound check and live demos
+
+Account menu → **Sound check** (`src/components/SoundCheck.tsx`): plays a test sound, records 3 s and plays it back with a level meter, says whether spoken feedback has a voice for the language, warns about Bluetooth headset mics, and holds the **Video call mode** switch (`src/lib/mic.ts`). Mic failures are named (permission denied / in use by another app / no mic / unsupported) in the recorder too. `src/lib/diag.ts` keeps an in-tab log of media problems (video that would not start or stalled, mic errors, the page being hidden); **Details for support → Copy details** gives it to support. The player nudges a stalled close-up after 5 s and moves on after 10 s, so a lesson never hangs. Presenter checklist: `Others/zoom_presenter_checklist.md`.
+
 ## Operator settings (URL params)
 
 | Param | Values | Effect |
 |---|---|---|
 | `symbols` | `blast` (default), `alt1`, `alt2` | Which symbol system the tiles show. Placeholders until Bruce sends the three lists. |
+| `call` | `1` / `0` | Video call mode on/off for this visit (otherwise the Sound check switch, saved per device): the browser's echo cancellation and noise suppression are turned off so a video call's own processing does not stack on top and cut short sounds. |
 
 Example: `http://localhost:5173/?symbols=alt1`
 

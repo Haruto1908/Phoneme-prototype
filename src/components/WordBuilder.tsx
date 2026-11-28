@@ -1,4 +1,4 @@
-import { useState, type DragEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type ReactNode, type WheelEvent } from 'react'
 import type { Manifest } from '../types'
 import { palette } from './palette'
 import { cardLabel } from '../lib/plan'
@@ -37,6 +37,39 @@ export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, vo
   const soundById = new Map(manifest.sounds.map((s) => [s.id, s]))
   const filled = slots.filter((s): s is string => !!s)
 
+  // The row scrolls sideways (visible scrollbar, wheel, touch swipe) once it holds more blocks than fit.
+  const rowRef = useRef<HTMLDivElement>(null)
+  const toEnd = useRef(false)
+  useLayoutEffect(() => {
+    const el = rowRef.current
+    if (!el || !toEnd.current) return
+    toEnd.current = false
+    // show the block just added; next frame, or the browser drops a smooth scroll started during this layout
+    const id = requestAnimationFrame(() => el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' }))
+    return () => cancelAnimationFrame(id)
+  }, [slots.length])
+  // keep the block that waits for a card tap in view
+  useEffect(() => {
+    if (armed === null) return
+    const b = rowRef.current?.children[armed] as HTMLElement | undefined
+    b?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' })
+  }, [armed])
+  /** While a card is dragged near either end of the row, scroll so the hidden blocks can be reached. */
+  function edgeScroll(e: DragEvent<HTMLDivElement>) {
+    const el = rowRef.current
+    if (!el || el.scrollWidth <= el.clientWidth) return
+    const r = el.getBoundingClientRect()
+    const zone = Math.min(56, r.width / 4)
+    if (e.clientX < r.left + zone) el.scrollLeft -= 12
+    else if (e.clientX > r.right - zone) el.scrollLeft += 12
+  }
+  /** A mouse wheel scrolls vertically; turn it sideways over the row so a desktop mouse can scroll the blocks too. */
+  function onWheel(e: WheelEvent<HTMLDivElement>) {
+    const el = rowRef.current
+    if (!el || el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+    el.scrollLeft += e.deltaY
+  }
+
   function setSlot(i: number, id: string | null) {
     const next = slots.slice()
     next[i] = id
@@ -63,7 +96,10 @@ export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, vo
     } else onArmed(armed === i ? null : i)
   }
   function addBlock() {
-    if (slots.length < MAX_BLOCKS) onSlots([...slots, null])
+    if (slots.length < MAX_BLOCKS) {
+      toEnd.current = true
+      onSlots([...slots, null])
+    }
   }
   function removeBlock() {
     if (slots.length <= MIN_BLOCKS) return
@@ -107,7 +143,14 @@ export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, vo
       </div>
 
       <div className="flex items-center gap-2">
-        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto px-0.5 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label={t('wordBuilder', lang)}>
+        <div
+          ref={rowRef}
+          onDragOver={edgeScroll}
+          onWheel={onWheel}
+          className="wb-scroll flex min-w-0 flex-1 gap-2 overflow-x-auto px-0.5 pb-2.5 pt-1"
+          role="group"
+          aria-label={t('wordBuilder', lang)}
+        >
           {slots.map((id, i) => {
             const s = id ? soundById.get(id) : undefined
             const c = s ? palette[s.color] : null
