@@ -228,7 +228,7 @@ export function Recorder({ lang, host, target, sounds, muted, volume }: Recorder
       resultUrl.current = url
       setResult({ verdict, reason, url, blob })
       setStage('result')
-      if (!muted) say(`${t(verdict.cheerKey, lang)} ${reasonText(reason, lang, host)}`, lang, volume)
+      if (!muted) say(reason === 'quiet' ? reasonText(reason, lang, host) : `${t(verdict.cheerKey, lang)} ${reasonText(reason, lang, host)}`, lang, volume)
     } catch (e) {
       diag(`scoring failed: ${errName(e)}`)
       setError('err.server')
@@ -274,6 +274,8 @@ export function Recorder({ lang, host, target, sounds, muted, volume }: Recorder
   }
 
   const got = result?.verdict.stars ?? 0
+  // too quiet to judge: show only the "come closer" line, no stars and no cheer that would contradict it
+  const quiet = result?.reason === 'quiet'
 
   return (
     <section className="no-select flex h-full flex-col items-center gap-3 panel rounded-[24px] p-4 text-center" aria-label={t('yourTurn', lang)}>
@@ -307,32 +309,36 @@ export function Recorder({ lang, host, target, sounds, muted, volume }: Recorder
       {stage === 'result' && result && (
         <>
           {/* stars: the whole verdict, no number — the big middle star lifts on three */}
-          <div className="animate-pop relative mt-3 flex h-32 items-end justify-center gap-2" role="img" aria-label={`${got} / 3`}>
-            {got === 3 && (
-              <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2">
-                {CONFETTI.map((p, i) => (
-                  <span
+          {quiet ? (
+            <MicIcon className={`animate-pop mt-6 h-20 w-20 ${c.ink}`} aria-hidden="true" />
+          ) : (
+            <div className="animate-pop relative mt-3 flex h-32 items-end justify-center gap-2" role="img" aria-label={`${got} / 3`}>
+              {got === 3 && (
+                <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2">
+                  {CONFETTI.map((p, i) => (
+                    <span
+                      key={i}
+                      className={`animate-confetti absolute -ml-1 -mt-1 h-2.5 w-2.5 rounded-sm ${p.tone}`}
+                      style={{ '--dx': `${p.dx}px`, '--dy': `${p.dy}px`, '--spin': `${p.spin}deg`, animationDelay: `${p.delay}ms` } as CSSProperties}
+                    />
+                  ))}
+                </span>
+              )}
+              {[0, 1, 2].map((i) => {
+                const lit = i < got
+                const size = i === 1 ? 'h-24 w-24' : 'h-16 w-16 mb-3'
+                return (
+                  <StarIcon
                     key={i}
-                    className={`animate-confetti absolute -ml-1 -mt-1 h-2.5 w-2.5 rounded-sm ${p.tone}`}
-                    style={{ '--dx': `${p.dx}px`, '--dy': `${p.dy}px`, '--spin': `${p.spin}deg`, animationDelay: `${p.delay}ms` } as CSSProperties}
+                    filled={lit}
+                    className={`${size} ${lit ? 'animate-star text-sun-ink drop-shadow-[0_3px_0_rgba(0,0,0,0.14)]' : 'text-ink/15'}`}
+                    style={{ animationDelay: `${150 + i * 160}ms` }}
                   />
-                ))}
-              </span>
-            )}
-            {[0, 1, 2].map((i) => {
-              const lit = i < got
-              const size = i === 1 ? 'h-24 w-24' : 'h-16 w-16 mb-3'
-              return (
-                <StarIcon
-                  key={i}
-                  filled={lit}
-                  className={`${size} ${lit ? 'animate-star text-sun-ink drop-shadow-[0_3px_0_rgba(0,0,0,0.14)]' : 'text-ink/15'}`}
-                  style={{ animationDelay: `${150 + i * 160}ms` }}
-                />
-              )
-            })}
-          </div>
-          <p className={`text-2xl font-black tracking-tight ${c.ink}`}>{t(result.verdict.cheerKey, lang)}</p>
+                )
+              })}
+            </div>
+          )}
+          {!quiet && <p className={`text-2xl font-black tracking-tight ${c.ink}`}>{t(result.verdict.cheerKey, lang)}</p>}
           <p className="max-w-xs text-sm font-semibold leading-snug text-ink/80">{reasonText(result.reason, lang, host)}</p>
 
           <div className="mt-auto flex w-full flex-col items-center gap-2 pt-2">
