@@ -84,6 +84,19 @@ export const CHILDREN: readonly ChildEntry[] = [
 
 export const DEFAULT_REGION: Region = 'us'
 
+/**
+ * The child every visit opens with, whatever was picked last time (Bruce demos to Japanese partners and wants
+ * Japan up even if someone switched it). It can still be changed for the visit. `?child=us|jp|kr|mx|auto` in the
+ * address overrides it; set to null to open with the child saved on the account instead.
+ */
+export const START_CHILD: ChildChoice | null = 'jp'
+
+/** The child to open this visit with, or null to keep the account's saved choice. */
+export function startChild(): ChildChoice | null {
+  const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('child')
+  return normChild(q) ?? START_CHILD
+}
+
 /** 'auto' picks the child that matches the account's primary language. */
 const LANG_REGION: Record<Lang, Region> = { en: 'us', ja: 'jp', ko: 'kr', 'es-MX': 'mx' }
 

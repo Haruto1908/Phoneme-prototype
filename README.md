@@ -212,6 +212,26 @@ It is still an acoustic similarity heuristic, not a phonetic assessment; `src/li
 is isolated so it can be swapped for a speech-assessment API later without touching the
 baseline/stars logic.
 
+## Spoken feedback
+
+Children only ever hear positive lines (Bruce, Nov 30: young children cannot follow comparisons; "listen and try
+again" works). The line follows the stars (`kidLine` in `src/lib/pronounce/reasons.ts`): praise on 3 stars,
+"you're getting closer" on 2, "listen again, then you try" on 1, or one simple fix for the recording itself
+(louder / quick and short / a little longer). A too-quiet try shows no stars and no cheer. The scorer's detailed
+reason (`reasonText`) is still stored and shown to managers in the dashboard.
+
+The wording lives in `src/lib/voice-lines.json` (every UI language). `src/lib/voice.ts` plays recorded clips from
+`public/audio/voice/<lang>/` when they exist; otherwise it uses the device's best voice (Edge "Natural", Google,
+Apple Premium/Enhanced; never Apple's novelty voices such as "Albert"). Make the clips with a neural voice:
+`OPENAI_API_KEY=… npm run voice` (only the fixed lines' text is sent). Re-run after editing a line.
+
+**Side-view child at start.** Every visit opens with the Japanese child (`START_CHILD` in `src/lib/children.ts`),
+whatever was picked last time; `?child=us|jp|kr|mx|auto` overrides it.
+
+**Avatar /r/ (v3, Dec 1).** The Tavus /r/ said a long "rrr-uh". It now plays `Others/videos/audio/r_3.mp3` exactly as
+recorded (its MP3 frames copied, only silence added around it), over her own /r/ footage with the "uh" cut out
+(`Others/videos/female_bakeoff/gen/make_brooke_r2.ps1`).
+
 ## Sound check and live demos
 
 Account menu → **Sound check** (`src/components/SoundCheck.tsx`): plays a test sound, records 3 s and plays it back with a level meter, says whether spoken feedback has a voice for the language, warns about Bluetooth headset mics, and holds the **Video call mode** switch (`src/lib/mic.ts`). Mic failures are named (permission denied / in use by another app / no mic / unsupported) in the recorder too. `src/lib/diag.ts` keeps an in-tab log of media problems (video that would not start or stalled, mic errors, the page being hidden); **Details for support → Copy details** gives it to support. The player nudges a stalled close-up after 5 s and moves on after 10 s, so a lesson never hangs. Presenter checklist: `Others/zoom_presenter_checklist.md`.

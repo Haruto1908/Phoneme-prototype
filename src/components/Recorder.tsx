@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Sound, TileColor } from '../types'
 import { palette } from './palette'
-import { langInfo, t, type Lang } from '../lib/i18n'
+import { t, type Lang } from '../lib/i18n'
 import { asset } from '../lib/media'
 import { scoreRecording, unlockAudio } from '../lib/pronounce/analyze'
 import { allReferences, preloadReferences } from '../lib/pronounce/references'
-import { reasonKey, reasonText, SOUND_META, type ReasonKey } from '../lib/pronounce/reasons'
+import { kidLine, reasonKey, SOUND_META, voiceText, type ReasonKey } from '../lib/pronounce/reasons'
+import { preloadVoice, speak, stopSpeaking } from '../lib/voice'
 import { attemptsApi, localVerdict, type AttemptVerdict } from '../lib/attempts'
 import { micConstraints, micErrorKey, type MicError } from '../lib/mic'
 import { diag, errName } from '../lib/diag'
@@ -49,30 +50,6 @@ interface Result {
   reason: ReasonKey
   url: string
   blob: Blob
-}
-
-/**
- * Speak a line in the user's primary language. Prefers a voice for the exact locale (es-MX before other Spanish).
- * If the device has voices but none for this language, stay silent rather than read Korean or Japanese text in an
- * English accent — the stars and the written line are still shown. Does nothing without speech synthesis.
- */
-function say(text: string, lang: Lang, volume: number): void {
-  const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined
-  if (!synth) return
-  synth.cancel()
-  const locale = langInfo(lang).locale
-  const base = locale.split('-')[0]
-  const norm = (v: SpeechSynthesisVoice) => v.lang.replace('_', '-').toLowerCase()
-  const voices = synth.getVoices()
-  const voice = voices.find((v) => norm(v) === locale.toLowerCase()) ?? voices.find((v) => norm(v).startsWith(base))
-  if (voices.length && !voice) return
-  const u = new SpeechSynthesisUtterance(text)
-  u.lang = locale
-  u.rate = 0.95
-  u.pitch = 1.1
-  u.volume = volume
-  if (voice) u.voice = voice
-  synth.speak(u)
 }
 
 /**
@@ -130,10 +107,11 @@ export function Recorder({ lang, host, target, sounds, muted, volume }: Recorder
   const resultUrl = useRef<string | null>(null)
   useEffect(() => {
     preloadReferences(sounds)
+    preloadVoice()
     return () => {
       releaseMic()
       stopPlayback()
-      window.speechSynthesis?.cancel()
+      stopSpeaking()
       if (resultUrl.current) URL.revokeObjectURL(resultUrl.current)
       resultUrl.current = null
     }
@@ -228,7 +206,9 @@ export function Recorder({ lang, host, target, sounds, muted, volume }: Recorder
       resultUrl.current = url
       setResult({ verdict, reason, url, blob })
       setStage('result')
-      if (!muted) say(reason === 'quiet' ? reasonText(reason, lang, host) : `${t(verdict.cheerKey, lang)} ${reasonText(reason, lang, host)}`, lang, volume)
+      // the quiet case has no stars and no cheer (they would contradict "a little louder")
+      const kid = kidLine(verdict.stars, reason)
+      if (!muted) void speak(reason === 'quiet' ? [kid] : [verdict.cheerKey, kid], lang, volume)
     } catch (e) {
       diag(`scoring failed: ${errName(e)}`)
       setError('err.server')
@@ -240,6 +220,7 @@ export function Recorder({ lang, host, target, sounds, muted, volume }: Recorder
   function compare() {
     if (!result) return
     stopPlayback()
+    stopSpeaking()
     const you = new Audio(result.url)
     const model = new Audio(asset(target.audio))
     for (const a of [you, model]) {
@@ -268,7 +249,7 @@ export function Recorder({ lang, host, target, sounds, muted, volume }: Recorder
 
   function reset() {
     stopPlayback()
-    window.speechSynthesis?.cancel()
+    stopSpeaking()
     setError(null)
     setStage('idle')
   }
@@ -339,7 +320,7 @@ export function Recorder({ lang, host, target, sounds, muted, volume }: Recorder
             </div>
           )}
           {!quiet && <p className={`text-2xl font-black tracking-tight ${c.ink}`}>{t(result.verdict.cheerKey, lang)}</p>}
-          <p className="max-w-xs text-sm font-semibold leading-snug text-ink/80">{reasonText(result.reason, lang, host)}</p>
+          <p className="max-w-xs text-sm font-semibold leading-snug text-ink/80">{voiceText(kidLine(result.verdict.stars, result.reason), lang)}</p>
 
           <div className="mt-auto flex w-full flex-col items-center gap-2 pt-2">
             <button

@@ -1,5 +1,6 @@
 import type { Lang } from '../i18n'
 import type { Comparison } from './dsp'
+import VOICE_LINES from '../voice-lines.json'
 
 /** What the reason logic needs to know about the target sound. */
 export interface SoundMeta {
@@ -23,7 +24,10 @@ export const SOUND_META: Record<string, SoundMeta> = {
   g: { id: 'g', voiced: true, held: false },
 }
 
-/** Feedback lines in every UI language ({host} = the model speaker). Children's register: short and warm. */
+/**
+ * What the scorer noticed, in every UI language ({host} = the model speaker). Shown to managers in the dashboard and
+ * stored with every attempt; children see and hear the simpler kid lines below (kidLine), not these.
+ */
 type R = Record<Lang, string>
 const REASONS = {
   quiet: {
@@ -119,4 +123,29 @@ export function reasonKey(c: Comparison, meta: SoundMeta): ReasonKey {
 
 export function reasonText(key: ReasonKey, lang: Lang, host: string): string {
   return REASONS[key][lang].replaceAll('{host}', host)
+}
+
+/**
+ * Spoken and written lines for the child (lib/voice-lines.json, every UI language). Bruce, from watching a
+ * six-year-old: young children cannot follow comparisons ("that sounded like /s/, put your tongue…"); what works is
+ * "listen and try again", and the feedback must always be positive. So a child only ever hears praise, "listen and
+ * try again", or one simple fix for the recording itself (louder, shorter, longer).
+ */
+export type VoiceKey = keyof typeof VOICE_LINES
+export type KidKey = Exclude<VoiceKey, 'cheer1' | 'cheer2' | 'cheer3'>
+
+/**
+ * The child's line for an attempt. It follows the stars, so the line under "Perfect!" is never a correction and
+ * the line under "Nice try!" is never praise for being right.
+ */
+export function kidLine(stars: 1 | 2 | 3, reason: ReasonKey): KidKey {
+  if (reason === 'quiet') return 'kidLouder'
+  if (stars === 3) return 'kidPerfect'
+  if (reason === 'long') return 'kidQuick'
+  if (reason === 'short' || reason === 'hold') return 'kidLonger'
+  return stars === 2 ? 'kidCloser' : 'kidListen'
+}
+
+export function voiceText(key: VoiceKey, lang: Lang): string {
+  return VOICE_LINES[key][lang]
 }

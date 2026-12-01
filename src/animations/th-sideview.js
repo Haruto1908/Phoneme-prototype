@@ -283,16 +283,16 @@ export const SOUNDS = {
     // Expert's "soft ball" (a lightly squeezed Nerf ball): the mouth and tongue open up to full size (like "ah"),
     // then squeeze softly into the bunched /ɹ/ as the sound is made — the tip lifted but touching nothing. The
     // posture is held for the r-colouring, then relaxes.
-    keys: [[0.70, 'rest'], [0.98, 'open'], [1.08, 'open'], [1.42, 'hold'], [1.86, 'hold'], [2.30, 'rest']],
+    keys: [[0.70, 'rest'], [0.98, 'open'], [1.04, 'open'], [1.16, 'hold'], [1.72, 'hold'], [2.05, 'rest']],
     poses: {
       open: { pts: mixPts(HOLD_AE, HOLD_R, 0.15), jaw: 4.2, p: 1 },
       hold: { pts: HOLD_R, jaw: 2.0, p: 1 },
     },
-    timing: { soundOn: 1.18, soundOff: 1.82, end: 2.7 },
-    stepTimes: [0.70, 1.08, 1.86],
+    timing: { soundOn: 1.18, soundOff: 1.77, end: 2.7 },
+    stepTimes: [0.70, 1.04, 1.74],
     // dashed "touches nothing" ring in the space above the tip: under the dark cavity's roof (photo style) or,
     // larger, under the drawn palate (Simple style)
-    contacts: [{ gap: true, at: [139.8, 124.4], r: 4.4, atPhoto: [139.8, 126.5], rPhoto: 2.6, from: 1.36, to: 1.88 }],
+    contacts: [{ gap: true, at: [139.8, 124.4], r: 4.4, atPhoto: [139.8, 126.5], rPhoto: 2.6, from: 1.14, to: 1.74 }],
     steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Open', 'Open up, like a soft ball growing big.'], ['Squeeze', 'Squeeze softly into “rrr”. The tip touches nothing!'], ['Back', 'Tongue relaxes.']],
     stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['ひらく', 'ボールが ふくらむように、くちを ひらく。'], ['すぼめる', 'やさしく すぼめて「rrr」。したの さきは どこにも さわらない！（「ら」とは ちがうよ）'], ['もどす', 'したを らくに する。']],
   },

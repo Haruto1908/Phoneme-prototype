@@ -1,0 +1,56 @@
+{
+  "cheer1": {
+    "en": "Nice try!",
+    "ja": "いいかんじ！",
+    "ko": "좋은 시도야!",
+    "es-MX": "¡Buen intento!"
+  },
+  "cheer2": {
+    "en": "Great job!",
+    "ja": "すごい！",
+    "ko": "아주 잘했어!",
+    "es-MX": "¡Muy bien!"
+  },
+  "cheer3": {
+    "en": "Perfect!",
+    "ja": "かんぺき！",
+    "ko": "완벽해!",
+    "es-MX": "¡Perfecto!"
+  },
+  "kidPerfect": {
+    "en": "You did it! That sounded just right!",
+    "ja": "できたね！ ばっちりだよ！",
+    "ko": "해냈어! 딱 맞았어!",
+    "es-MX": "¡Lo lograste! ¡Sonó perfecto!"
+  },
+  "kidCloser": {
+    "en": "You're getting closer. Let's do it again!",
+    "ja": "どんどん じょうずに なってるよ。もういっかい やってみよう！",
+    "ko": "점점 좋아지고 있어. 한 번 더 해 보자!",
+    "es-MX": "¡Cada vez te sale mejor! ¡Otra vez!"
+  },
+  "kidListen": {
+    "en": "Listen again, then you try!",
+    "ja": "もういちど きいて、まねしてみよう！",
+    "ko": "한 번 더 듣고 따라 해 보자!",
+    "es-MX": "¡Escucha otra vez y luego inténtalo tú!"
+  },
+  "kidLouder": {
+    "en": "Let's try again, a little louder!",
+    "ja": "もういっかい！ こんどは もうすこし おおきな こえで！",
+    "ko": "다시 해 보자! 이번엔 조금 더 크게!",
+    "es-MX": "¡Otra vez, un poquito más fuerte!"
+  },
+  "kidQuick": {
+    "en": "Now make it quick and short!",
+    "ja": "こんどは みじかく さっと いってみよう！",
+    "ko": "이번엔 짧고 빠르게 해 보자!",
+    "es-MX": "¡Ahora hazlo cortito y rápido!"
+  },
+  "kidLonger": {
+    "en": "Now make it a little longer!",
+    "ja": "こんどは すこし ながく いってみよう！",
+    "ko": "이번엔 조금 더 길게 해 보자!",
+    "es-MX": "¡Ahora hazlo un poquito más largo!"
+  }
+}

@@ -8,7 +8,7 @@ import { readLang, writeLang } from './lib/settings'
 import { applyTheme, readTheme, writeTheme, type Theme } from './lib/theme'
 import { useManifest } from './lib/useManifest'
 import { langInfo, t, type Lang } from './lib/i18n'
-import { normChild, type ChildChoice } from './lib/children'
+import { normChild, startChild, type ChildChoice } from './lib/children'
 
 /**
  * Gate: ask the server who is logged in; show the sign-in page until there is a user, then the app — or, for a
@@ -45,7 +45,8 @@ export default function Root() {
    * Accounts made before languages were stored adopt the language in use now.
    */
   function signedIn(signed: User) {
-    const u = { ...signed, child: normChild(signed.child) ?? 'auto' }
+    // every visit opens with the start child (Japan for the demos); a pick during the visit is still saved
+    const u = { ...signed, child: startChild() ?? normChild(signed.child) ?? 'auto' }
     if (u.lang) {
       setLang(u.lang)
       writeLang(u.lang)

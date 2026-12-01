@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { langInfo, t, type Lang } from '../lib/i18n'
+import { t, type Lang } from '../lib/i18n'
 import { asset } from '../lib/media'
 import { callMode, isBluetoothMic, micConstraints, micErrorKey, setCallMode, type MicError } from '../lib/mic'
 import { diag, diagLines, errName } from '../lib/diag'
+import { pickVoice, speak, stopSpeaking } from '../lib/voice'
 import { CheckIcon, CloseIcon, MicIcon, PlayIcon, SpeakerIcon } from './icons'
 
 /** Played by the speaker test: a clear, sustained vowel. */
@@ -33,7 +34,8 @@ export function SoundCheck({ lang, onClose }: { lang: Lang; onClose: () => void 
   const [info, setInfo] = useState<MicInfo | null>(null)
   const [call, setCall] = useState(callMode)
   const [copied, setCopied] = useState(false)
-  const [voice, setVoice] = useState<boolean | null>(() => (window.speechSynthesis ? null : false))
+  // name of the voice the spoken feedback will use, false = none for this language, null = not known yet
+  const [voice, setVoice] = useState<string | false | null>(() => (window.speechSynthesis ? null : false))
   const audio = useRef<HTMLAudioElement | null>(null)
   const cleanup = useRef<(() => void) | null>(null)
 
@@ -46,6 +48,7 @@ export function SoundCheck({ lang, onClose }: { lang: Lang; onClose: () => void 
       window.removeEventListener('keydown', onKey)
       cleanup.current?.()
       audio.current?.pause()
+      stopSpeaking()
     }
   }, [onClose])
 
@@ -53,10 +56,9 @@ export function SoundCheck({ lang, onClose }: { lang: Lang; onClose: () => void 
   useEffect(() => {
     const synth = window.speechSynthesis
     if (!synth) return
-    const base = langInfo(lang).locale.split('-')[0].toLowerCase()
     const check = () => {
       const vs = synth.getVoices()
-      if (vs.length) setVoice(vs.some((v) => v.lang.replace('_', '-').toLowerCase().startsWith(base)))
+      if (vs.length) setVoice(pickVoice(vs, lang)?.name ?? false)
     }
     check()
     synth.addEventListener?.('voiceschanged', check)
@@ -173,7 +175,7 @@ export function SoundCheck({ lang, onClose }: { lang: Lang; onClose: () => void 
       `speaker test: ${speaker}; mic test: ${mic}`,
       `mic: ${info?.label || '(not tested)'}${info?.peakDb != null ? `; peak ${info.peakDb} dBFS` : ''}`,
       s ? `mic processing: echo ${s.echoCancellation}, noise ${s.noiseSuppression}, auto gain ${s.autoGainControl}, ${s.sampleRate ?? '?'} Hz, ${s.channelCount ?? '?'} ch` : '',
-      `spoken feedback voice: ${voice === null ? 'unknown' : voice ? 'yes' : 'no'}`,
+      `spoken feedback voice: ${voice === null ? 'unknown' : voice || 'none for this language'}`,
       'recent problems:',
       ...(diagLines().length ? diagLines() : ['(none)']),
     ]
@@ -239,9 +241,18 @@ export function SoundCheck({ lang, onClose }: { lang: Lang; onClose: () => void 
           </div>
           {speaker === 'ok' && <Note tone="good">{t('scSpeakerOk', lang)}</Note>}
           {(speaker === 'no' || speaker === 'failed') && <Note tone="bad">{t('scSpeakerNo', lang)}</Note>}
-          <p className={`mt-2 text-xs font-semibold ${voice === false ? 'text-coral-ink' : 'text-muted'}`}>
-            {t('scVoice', lang)}: {voice === null ? '…' : voice ? t('scVoiceOk', lang) : t('scVoiceNone', lang)}
-          </p>
+          <div className="mt-2 flex items-center gap-2">
+            <p className={`flex-1 text-xs font-semibold ${voice === false ? 'text-coral-ink' : 'text-muted'}`}>
+              {t('scVoice', lang)}: {voice === null ? '…' : voice ? `${t('scVoiceOk', lang)} (${voice})` : t('scVoiceNone', lang)}
+            </p>
+            {/* hear the feedback voice exactly as a child will */}
+            <SmallChoice onClick={() => void speak(['cheer2', 'kidCloser'], lang, 1)}>
+              <span className="flex items-center gap-1.5">
+                <PlayIcon className="h-4 w-4" />
+                {t('play', lang)}
+              </span>
+            </SmallChoice>
+          </div>
         </Step>
 
         {/* 2 · microphone */}
