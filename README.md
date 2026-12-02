@@ -228,7 +228,7 @@ Apple Premium/Enhanced; never Apple's novelty voices such as "Albert"). Make the
 **Side-view child at start.** Every visit opens with the Japanese child (`START_CHILD` in `src/lib/children.ts`),
 whatever was picked last time; `?child=us|jp|kr|mx|auto` overrides it.
 
-**Avatar /r/ (v3, Dec 1).** The Tavus /r/ said a long "rrr-uh". It now plays `Others/videos/audio/r_3.mp3` exactly as
+**Avatar /r/ (v3, Dec 1).** The Tavus /r/ said a long "rrr-uh". It now plays `Others/videos/audio/r_perfect.mp3` (r.mp3 at 2x speed) exactly as
 recorded (its MP3 frames copied, only silence added around it), over her own /r/ footage with the "uh" cut out
 (`Others/videos/female_bakeoff/gen/make_brooke_r2.ps1`).
 
