@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { errorText, langInfo, normLang, t, type Lang } from '../lib/i18n'
 import type { Theme } from '../lib/theme'
-import type { User } from '../lib/auth'
+import type { Role, User } from '../lib/auth'
 import type { Sound } from '../types'
 import { CSV_KINDS, managerApi, managerCsvUrl, type CsvKind, type StudentReply, type StudentRow } from '../lib/manager'
 import { reasonText, type ReasonKey } from '../lib/pronounce/reasons'
+import { progressBySound } from '../lib/insights'
 import { AccountMenu, IconButton, SectionTitle } from './controls'
 import { BackIcon, ChartIcon, DownloadIcon, PeopleIcon, ReplayIcon, StarIcon } from './icons'
+import { gt } from '../lib/groups'
+import { GroupSwitch, InsightModal, StudentInsight, type InsightKind } from './Insights'
 
 interface ManagerDashboardProps {
   user: User
@@ -38,18 +41,23 @@ const CSV_LABEL: Record<CsvKind, 'csvStudents' | 'csvProgress' | 'csvSessions' |
  */
 export function ManagerDashboard({ user, lang, onLang, theme, onTheme, onLogout, sounds, host, onOpenLesson }: ManagerDashboardProps) {
   const [rows, setRows] = useState<StudentRow[] | null>(null)
-  const [totals, setTotals] = useState({ students: 0, accounts: 0, attempts: 0, modeEvents: 0 })
   const [baselineAttempts, setBaselineAttempts] = useState(3)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [detail, setDetail] = useState<StudentReply | null>(null)
+  /** which detail modal is open: one of the headline figures, or 'student' for the selected student */
+  const [insight, setInsight] = useState<InsightKind | 'student' | null>(null)
+  const closeInsight = useCallback(() => setInsight(null), [])
+  /** students and teachers are evaluated apart; null until the first load picks one */
+  const [group, setGroup] = useState<Role | null>(null)
 
   const load = useCallback(() => {
     managerApi
       .students()
       .then((d) => {
         setRows(d.students)
-        setTotals(d.totals)
+        // open on the students, or on the teachers while there are no students yet
+        setGroup((g) => g ?? (d.students.some((r) => r.role === 'student') || !d.students.length ? 'student' : 'manager'))
         setBaselineAttempts(d.baselineAttempts)
         setError(null)
       })
@@ -75,6 +83,30 @@ export function ManagerDashboard({ user, lang, onLang, theme, onTheme, onLogout,
 
   const time = useMemo(() => new Intl.DateTimeFormat(langInfo(lang).locale, { dateStyle: 'short', timeStyle: 'short' }), [lang])
   const when = (iso: string | null) => (iso ? time.format(new Date(iso)) : t('never', lang))
+
+  const g: Role = group ?? 'student'
+  const groupRows = useMemo(() => (rows ?? []).filter((r) => r.role === g), [rows, g])
+  const groupCounts: Record<Role, number> = {
+    student: (rows ?? []).filter((r) => r.role === 'student').length,
+    manager: (rows ?? []).filter((r) => r.role === 'manager').length,
+  }
+  const totals = {
+    attempts: groupRows.reduce((n, r) => n + r.attempts, 0),
+    modeEvents: groupRows.reduce((n, r) => n + r.modeTotal, 0),
+  }
+  const pickGroup = (next: Role) => {
+    setGroup(next)
+    // the open detail belongs to the other group now
+    if (selected && !(rows ?? []).some((r) => r.email === selected && r.role === next)) setSelected(null)
+  }
+
+  // headline for the Progress card: share of (account, sound) pairs in the group now above their baseline
+  const progress = useMemo(() => {
+    const p = progressBySound(groupRows)
+    const n = p.reduce((a, s) => a + s.students, 0)
+    return n ? { share: Math.round((p.reduce((a, s) => a + s.improved, 0) / n) * 100), n } : null
+  }, [groupRows])
+  const common = { lang, sounds, host, rows: rows ?? [], baselineAttempts }
 
   return (
     <main className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-4 px-3 py-3 sm:gap-5 sm:px-6 sm:py-5">
@@ -111,12 +143,10 @@ export function ManagerDashboard({ user, lang, onLang, theme, onTheme, onLogout,
         </p>
       )}
 
-      {/* totals */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <Stat label={t('students', lang)} value={totals.students} tone="bg-mint-bg text-mint-ink" />
-        <Stat label={t('totalAttempts', lang)} value={totals.attempts} tone="bg-sun-bg text-sun-ink" />
-        <Stat label={t('totalModes', lang)} value={totals.modeEvents} tone="bg-sky-bg text-sky-ink" />
-        <div className="panel flex flex-col justify-center gap-2 rounded-panel px-4 py-3">
+      {/* which group the whole page evaluates */}
+      <div className="panel flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-panel px-4 py-2.5">
+        <GroupSwitch group={g} onGroup={pickGroup} counts={groupCounts} lang={lang} />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="text-xs font-extrabold uppercase tracking-wide text-muted">{t('exports', lang)}</span>
           <div className="flex flex-wrap gap-1.5">
             {CSV_KINDS.map((kind) => (
@@ -134,22 +164,38 @@ export function ManagerDashboard({ user, lang, onLang, theme, onTheme, onLogout,
         </div>
       </div>
 
+      {/* totals */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Stat label={gt('students', lang, g)} value={groupRows.length} tone="bg-mint-bg text-mint-ink" icon={<PeopleIcon className="h-6 w-6" />} cta={t('viewCharts', lang)} onOpen={() => setInsight('students')} />
+        <Stat label={t('totalAttempts', lang)} value={totals.attempts} tone="bg-sun-bg text-sun-ink" icon={<StarIcon filled className="h-6 w-6" />} cta={t('viewCharts', lang)} onOpen={() => setInsight('attempts')} />
+        <Stat label={t('totalModes', lang)} value={totals.modeEvents} tone="bg-sky-bg text-sky-ink" icon={<ReplayIcon className="h-6 w-6" />} cta={t('viewCharts', lang)} onOpen={() => setInsight('modes')} />
+        <Stat
+          label={t('progressCard', lang)}
+          value={progress ? `${progress.share}%` : '—'}
+          sub={progress ? t('kImproved', lang, { n: Math.round((progress.share * progress.n) / 100), m: progress.n }) : undefined}
+          tone="bg-lavender-bg text-lavender-ink"
+          icon={<ChartIcon className="h-6 w-6" />}
+          cta={t('viewCharts', lang)}
+          onOpen={() => setInsight('progress')}
+        />
+      </div>
+
       <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-[3fr_2fr]">
         {/* student list */}
-        <section className="panel animate-rise rounded-panel p-4 [animation-delay:60ms]" aria-label={t('students', lang)}>
+        <section className="panel animate-rise rounded-panel p-4 [animation-delay:60ms]" aria-label={gt('students', lang, g)}>
           <SectionTitle icon={<PeopleIcon className="h-5 w-5" />} tone="mint">
-            {t('students', lang)}
+            {gt('students', lang, g)}
           </SectionTitle>
           {!rows ? (
             <Placeholder>{t('working', lang)}</Placeholder>
-          ) : rows.length === 0 ? (
-            <Placeholder>{t('noStudents', lang)}</Placeholder>
+          ) : groupRows.length === 0 ? (
+            <Placeholder>{gt('noStudents', lang, g)}</Placeholder>
           ) : (
             <div className="mt-3 overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="text-xs font-extrabold uppercase tracking-wide text-muted">
-                    <Th>{t('studentCol', lang)}</Th>
+                    <Th>{gt('studentCol', lang, g)}</Th>
                     <Th>{t('langCol', lang)}</Th>
                     <Th>{t('lastSeen', lang)}</Th>
                     <Th align="center">{t('modesCol', lang)}</Th>
@@ -159,7 +205,7 @@ export function ManagerDashboard({ user, lang, onLang, theme, onTheme, onLogout,
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((r) => {
+                  {groupRows.map((r) => {
                     const on = r.email === selected
                     const toggle = () => setSelected(on ? null : r.email)
                     return (
@@ -178,13 +224,8 @@ export function ManagerDashboard({ user, lang, onLang, theme, onTheme, onLogout,
                         className={`cursor-pointer border-t border-line transition-colors focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-accent ${on ? 'bg-sunk' : 'hover:bg-sunk/60'}`}
                       >
                         <Td>
-                          <span className="flex items-center gap-2">
-                            <span className="truncate font-bold text-ink" title={r.email}>
-                              {r.email}
-                            </span>
-                            {r.role === 'manager' && (
-                              <span className="shrink-0 rounded-full bg-lavender-bg px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-lavender-ink">{t('manager', lang)}</span>
-                            )}
+                          <span className="block truncate font-bold text-ink" title={r.email}>
+                            {r.email}
                           </span>
                         </Td>
                         <Td className="whitespace-nowrap font-semibold text-ink">{langName(r.lang)}</Td>
@@ -215,15 +256,18 @@ export function ManagerDashboard({ user, lang, onLang, theme, onTheme, onLogout,
               <SectionTitle icon={<ChartIcon className="h-5 w-5" />} tone="lavender">
                 {t('progressPerSound', lang)}
               </SectionTitle>
-              <Placeholder>{t('selectStudent', lang)}</Placeholder>
+              <Placeholder>{gt('selectStudent', lang, g)}</Placeholder>
             </>
           ) : !shown ? (
             <Placeholder>{t('working', lang)}</Placeholder>
           ) : (
-            <StudentDetail detail={shown} sounds={sounds} lang={lang} host={host} baselineAttempts={baselineAttempts} when={when} />
+            <StudentDetail detail={shown} sounds={sounds} lang={lang} host={host} baselineAttempts={baselineAttempts} when={when} onCharts={() => setInsight('student')} />
           )}
         </section>
       </div>
+
+      {insight && insight !== 'student' && <InsightModal kind={insight} onClose={closeInsight} group={g} onGroup={pickGroup} {...common} />}
+      {insight === 'student' && shown && <StudentInsight student={shown.student} onClose={closeInsight} {...common} />}
     </main>
   )
 }
@@ -235,6 +279,7 @@ function StudentDetail({
   host,
   baselineAttempts,
   when,
+  onCharts,
 }: {
   detail: StudentReply
   sounds: Sound[]
@@ -242,6 +287,7 @@ function StudentDetail({
   host: string
   baselineAttempts: number
   when: (iso: string | null) => string
+  onCharts: () => void
 }) {
   const { student, recentAttempts, recentEvents } = detail
   const label = (id: string) => sounds.find((s) => s.id === id)?.ipa ?? id
@@ -250,11 +296,21 @@ function StudentDetail({
 
   return (
     <>
-      <SectionTitle icon={<ChartIcon className="h-5 w-5" />} tone="lavender">
-        <span className="min-w-0 truncate" title={student.email}>
-          {student.email}
-        </span>
-      </SectionTitle>
+      <div className="flex items-center justify-between gap-2">
+        <SectionTitle icon={<ChartIcon className="h-5 w-5" />} tone="lavender">
+          <span className="min-w-0 truncate" title={student.email}>
+            {student.email}
+          </span>
+        </SectionTitle>
+        <button
+          type="button"
+          onClick={onCharts}
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-lavender-bg px-3.5 text-xs font-extrabold text-lavender-ink ring-1 ring-black/5 transition-transform hover:-translate-y-px active:translate-y-[2px] dark:ring-white/10"
+        >
+          <ChartIcon className="h-4 w-4" />
+          {t('viewCharts', lang)}
+        </button>
+      </div>
 
       {ids.length === 0 ? (
         <Placeholder>{t('noActivity', lang)}</Placeholder>
@@ -346,12 +402,26 @@ function StudentDetail({
   )
 }
 
-function Stat({ label, value, tone }: { label: string; value: number; tone: string }) {
+/** Headline figure; the whole card opens its detail charts. */
+function Stat({ label, value, sub, tone, icon, cta, onOpen }: { label: string; value: number | string; sub?: string; tone: string; icon: ReactNode; cta: string; onOpen: () => void }) {
   return (
-    <div className="panel flex items-center gap-3 rounded-panel px-4 py-3">
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-lg font-black ring-1 ring-black/5 tabular-nums dark:ring-white/10 ${tone}`}>{value}</span>
-      <span className="text-sm font-extrabold text-ink">{label}</span>
-    </div>
+    <button
+      type="button"
+      onClick={onOpen}
+      className="panel group flex flex-col gap-2 rounded-panel px-4 py-3 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent active:translate-y-px"
+    >
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-xs font-extrabold uppercase tracking-wide text-muted">{label}</span>
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ring-black/5 dark:ring-white/10 ${tone}`} aria-hidden="true">
+          {icon}
+        </span>
+      </span>
+      <span className="text-3xl font-black tabular-nums leading-none text-ink">{value}</span>
+      <span className="flex items-center justify-between gap-2 text-xs font-bold">
+        <span className="truncate text-muted">{sub ?? ''}</span>
+        <span className="shrink-0 text-accent group-hover:underline">{cta} →</span>
+      </span>
+    </button>
   )
 }
 

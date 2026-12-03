@@ -12,9 +12,6 @@ export interface UsageSummary {
 
 export const ZERO_COUNTS: ModeCounts = { avatar: 0, human: 0, both: 0 }
 
-/** Where the browser fetches the CSV; the session cookie does the authentication. */
-export const CSV_URL = '/api/log/csv'
-
 async function call<T>(action: string, method: 'GET' | 'POST', body?: unknown): Promise<T> {
   let r: Response
   try {

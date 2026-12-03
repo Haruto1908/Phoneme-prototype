@@ -88,8 +88,8 @@ Every signed-in user's use of the Avatar / Human / Both switch is recorded in Mo
   lang, at }`. `start` is the mode the app opened in, `switch` every change after that.
 
 Endpoints (session cookie required, a user only sees their own rows): `POST /api/log/mode`,
-`GET /api/log/summary`, `GET /api/log/csv`. The account menu shows the three counters and a
-**Download session log (CSV)** button; the file lists the events in order with running totals
+`GET /api/log/summary`, `GET /api/log/csv`. The account menu shows the three counters (it no longer
+has a download button; teachers get every account's log from the dashboard). The CSV lists the events in order with running totals
 per mode (`time_utc, email, event, mode, language, avatar_total, human_total, both_total`),
 UTF-8 with BOM so Excel opens it directly. Logging is fire-and-forget on the client: if the API
 is unreachable the lesson still works. Code: `api/_lib/log.ts`, `src/lib/log.ts`.
@@ -111,13 +111,25 @@ their next page load. Removing an address takes effect just as fast, because the
 carries only the email and can never carry a stale role. The role is also never read from the
 browser: the client UI hides the dashboard, and the API checks again on its own.
 
-**The dashboard** (`src/components/ManagerDashboard.tsx`) shows totals, one row per student
+**The dashboard** (shown to users as the **Teacher dashboard**; the code and the `manager` role keep their old name) (`src/components/ManagerDashboard.tsx`) shows totals, one row per student
 (last active, Avatar / Human / Both counts, attempts, average stars, sounds practised), and, for
 the selected student, the per-sound table (baseline → latest → best with the improvement), the
 last 50 attempts with stars and feedback, and the last 50 mode changes. **Back to the lesson**
 opens the normal lesson for a manager, and the account menu brings them back.
 
-**Endpoints** are read-only — they only ever query, never write: `GET /api/manager/students`
+**Charts.** Each headline card (Students, Attempts, Mode changes, Progress) opens a modal of charts, and a
+selected student has a **View charts** report: attempts per day stacked by stars, average score over time, stars
+split, attempts and score by sound, what the scorer noticed, mode share and changes over time, active students,
+languages, improvement over baseline and baseline vs latest per sound, and per student the score of every attempt
+against their baseline. Periods: 7 / 30 / 90 days or all time; days are the teacher's local days. **Students
+and teachers are evaluated separately**: a Students | Teachers switch (on the page and in each modal) sets which
+group the cards, the account list and every chart cover, so a teacher's own practice never mixes into the class
+figures (wording per group: `src/lib/groups.ts`). Every chart has hover details and a "Show the numbers" table. Code:
+`src/components/Insights.tsx` (modals), `src/components/charts.tsx` (SVG charts), `src/lib/insights.ts` (grouping);
+colours are the `--series-*`, `--seq-*`, `--good` / `--bad` tokens in `src/index.css`.
+
+**Endpoints** are read-only — they only ever query, never write: `GET /api/manager/activity?days=…` (every attempt
+and mode event in the period, compact, for the charts), `GET /api/manager/students`
 (all rows and totals), `GET /api/manager/student?email=…` (one student's detail),
 `GET /api/manager/csv?kind=…`. A non-manager gets `403 forbidden` from all three. Code:
 `api/_lib/manager.ts`, client `src/lib/manager.ts`.

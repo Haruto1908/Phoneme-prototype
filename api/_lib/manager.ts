@@ -4,6 +4,7 @@
  *   GET /api/manager/students                 → { students, totals, baselineAttempts }
  *   GET /api/manager/student?email=…          → one student with their recent attempts and mode events
  *   GET /api/manager/csv?kind=…               → students | progress | sessions | attempts (all students)
+ *   GET /api/manager/activity?days=30         → every attempt and mode event in the period, compact, for the charts
  *
  * Who is a manager comes from MANAGER_EMAILS (see env.ts), checked on every request against the signed email
  * in the session cookie — so the role cannot be set from the browser and a manager can be added by changing
@@ -167,6 +168,60 @@ async function student(req: Req, res: Res) {
   })
 }
 
+/** Rows per collection the charts receive; the newest are kept when a period has more. */
+const MAX_ACTIVITY = 20_000
+const ACTIVITY_DAYS = [7, 30, 90, 0] as const
+
+/**
+ * Raw material for the dashboard charts: every attempt and mode event in the period (days=0: all time), with the
+ * emails listed once and referenced by index. The browser groups them by its own local day, so the charts follow
+ * the teacher's time zone rather than the server's.
+ */
+async function activity(req: Req, res: Res) {
+  await requireManager(req)
+  const url = new URL(req.url ?? '/', 'http://localhost')
+  const raw = Number(req.query?.days ?? url.searchParams.get('days') ?? 30)
+  const days = (ACTIVITY_DAYS as readonly number[]).includes(raw) ? raw : 30
+  const since = days ? new Date(Date.now() - days * 86_400_000) : null
+  const filter = since ? { at: { $gte: since } } : {}
+  const [attemptDocs, eventDocs] = await Promise.all([
+    (await attempts())
+      .find(filter, { projection: { email: 1, soundId: 1, at: 1, phase: 1, improvement: 1, 'internal.score': 1, 'shown.stars': 1, 'shown.reasonKey': 1 } })
+      .sort({ at: -1 })
+      .limit(MAX_ACTIVITY)
+      .toArray(),
+    (await events()).find(filter, { projection: { email: 1, event: 1, mode: 1, at: 1 } }).sort({ at: -1 }).limit(MAX_ACTIVITY).toArray(),
+  ])
+  const emails: string[] = []
+  const index = new Map<string, number>()
+  const ref = (e: string) => {
+    let i = index.get(e)
+    if (i === undefined) {
+      i = emails.push(e) - 1
+      index.set(e, i)
+    }
+    return i
+  }
+  json(res, 200, {
+    days,
+    since: iso(since),
+    emails,
+    truncated: attemptDocs.length >= MAX_ACTIVITY || eventDocs.length >= MAX_ACTIVITY,
+    // oldest first, the order every chart reads them in
+    attempts: attemptDocs.reverse().map((a) => ({
+      u: ref(a.email),
+      s: a.soundId,
+      t: a.at.getTime(),
+      sc: a.internal?.score ?? 0,
+      st: a.shown?.stars ?? 1,
+      r: a.shown?.reasonKey ?? '',
+      p: a.phase === 'tracked' ? 1 : 0,
+      im: a.improvement ?? null,
+    })),
+    events: eventDocs.reverse().map((e) => ({ u: ref(e.email), m: e.mode, k: e.event === 'switch' ? 1 : 0, t: e.at.getTime() })),
+  })
+}
+
 const KINDS = ['students', 'progress', 'sessions', 'attempts'] as const
 type Kind = (typeof KINDS)[number]
 
@@ -229,6 +284,7 @@ const ROUTES: Record<string, Route> = {
   students: { method: 'GET', run: students },
   student: { method: 'GET', run: student },
   csv: { method: 'GET', run: csv },
+  activity: { method: 'GET', run: activity },
 }
 
 /** Dispatch one manager action; used by api/manager/[action].ts on Vercel and by the Vite dev middleware. */

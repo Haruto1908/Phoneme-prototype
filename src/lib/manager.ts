@@ -81,7 +81,41 @@ async function call<T>(action: string, query?: Record<string, string>): Promise<
   return data as T
 }
 
+/** One attempt, compact (api/_lib/manager.ts `activity`): u = index into `emails`, t = epoch ms. */
+export interface ActAttempt {
+  u: number
+  s: string
+  t: number
+  /** contrast score 0–100 */
+  sc: number
+  st: 1 | 2 | 3
+  /** reasonKey */
+  r: string
+  /** 1 = tracked (after the baseline), 0 = baseline attempt */
+  p: 0 | 1
+  im: number | null
+}
+/** One mode event, compact: k = 1 for a switch, 0 for the mode the app opened in. */
+export interface ActEvent {
+  u: number
+  m: keyof ModeCounts
+  k: 0 | 1
+  t: number
+}
+export interface ActivityReply {
+  /** 7, 30, 90, or 0 for all time */
+  days: number
+  since: string | null
+  emails: string[]
+  truncated: boolean
+  attempts: ActAttempt[]
+  events: ActEvent[]
+}
+export const ACTIVITY_RANGES = [7, 30, 90, 0] as const
+export type ActivityRange = (typeof ACTIVITY_RANGES)[number]
+
 export const managerApi = {
   students: () => call<StudentsReply>('students'),
   student: (email: string) => call<StudentReply>('student', { email }),
+  activity: (days: ActivityRange) => call<ActivityReply>('activity', { days: String(days) }),
 }

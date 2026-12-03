@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { LANGUAGES, langInfo, t, type Lang } from '../lib/i18n'
 import type { Theme } from '../lib/theme'
-import { CSV_URL, type ModeCounts } from '../lib/log'
+import type { ModeCounts } from '../lib/log'
 import type { Role } from '../lib/auth'
 import type { Presenter } from '../types'
 import { CHILDREN, DEFAULT_REGION, childEntry, childReady, resolveChild, type ChildChoice, type Region } from '../lib/children'
 import { asset } from '../lib/media'
-import { ChartIcon, CheckIcon, ChevronDownIcon, DownloadIcon, GlobeIcon, LogoutIcon, MoonIcon, SpeakerIcon, SunIcon } from './icons'
+import { ChartIcon, CheckIcon, ChevronDownIcon, GlobeIcon, LogoutIcon, MoonIcon, SpeakerIcon, SunIcon } from './icons'
 import { SoundCheck } from './SoundCheck'
 
 /** Round, raised icon button used across the top bar. */
@@ -215,6 +215,58 @@ export function ThemeToggle({ theme, onTheme, lang }: { theme: Theme; onTheme: (
   )
 }
 
+/** Light / dark picker for the account menu: the same pill and short menu as the small LangPicker above it. */
+function ThemePicker({ theme, onTheme, lang }: { theme: Theme; onTheme: (t: Theme) => void; lang: Lang }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useDismiss(box, open, () => setOpen(false))
+  const Icon = theme === 'dark' ? MoonIcon : SunIcon
+  return (
+    <div ref={box} className="no-select relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`${t('theme', lang)}: ${t(theme, lang)}`}
+        title={t('theme', lang)}
+        onClick={() => setOpen((o) => !o)}
+        className={`flex h-9 items-center gap-1.5 rounded-full bg-panel-strong pl-2.5 pr-2 text-xs font-extrabold text-ink shadow-raise ring-1 ring-line transition-transform hover:-translate-y-px active:translate-y-[2px] ${open ? 'ring-2 ring-accent/50' : ''}`}
+      >
+        <Icon className="h-4 w-4 text-sky-ink" />
+        <span className="whitespace-nowrap">{t(theme, lang)}</span>
+        <ChevronDownIcon className={`h-3.5 w-3.5 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <ul role="menu" aria-label={t('theme', lang)} className="animate-pop absolute right-0 top-full z-50 mt-2 min-w-[9.5rem] origin-top-right rounded-2xl bg-panel-strong p-1.5 shadow-float ring-1 ring-line">
+          {(['light', 'dark'] as const).map((th) => {
+            const on = th === theme
+            return (
+              <li key={th} role="none">
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={on}
+                  onClick={() => {
+                    setOpen(false)
+                    if (!on) onTheme(th)
+                  }}
+                  className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-extrabold transition-colors ${on ? 'bg-sky-bg text-sky-ink' : 'text-ink hover:bg-sunk'}`}
+                >
+                  <span className="flex items-center gap-2">
+                    {th === 'light' ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
+                    {t(th, lang)}
+                  </span>
+                  {on && <CheckIcon className="h-4 w-4" />}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 /** Gradient circle with the first letter of the email — the user's mark. */
 export function Avatar({ email, className }: { email: string; className?: string }) {
   const letter = email.trim().charAt(0).toUpperCase() || '?'
@@ -251,7 +303,7 @@ const MODE_TONES: Record<Presenter, string> = {
   both: 'bg-lavender-bg text-lavender-ink',
 }
 
-/** Account button in the top bar: opens a sheet with the email, language, theme, mode usage + CSV, and Log out. */
+/** Account button in the top bar: opens a sheet with the email, language, theme, mode usage, and Log out. */
 export function AccountMenu({ email, role, lang, theme, usage, onTheme, onLang, onLogout, onManager, child, onChild }: AccountMenuProps) {
   const [open, setOpen] = useState(false)
   const [check, setCheck] = useState(false)
@@ -322,25 +374,12 @@ export function AccountMenu({ email, role, lang, theme, usage, onTheme, onLang, 
             </>
           )}
           <Row label={t('theme', lang)}>
-            <div className="no-select flex rounded-full bg-sunk p-1 ring-1 ring-line" role="group" aria-label={t('theme', lang)}>
-              {(['light', 'dark'] as const).map((th) => (
-                <button
-                  key={th}
-                  type="button"
-                  aria-pressed={theme === th}
-                  onClick={() => onTheme(th)}
-                  className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-extrabold transition-all ${theme === th ? 'bg-panel-strong text-ink shadow-raise' : 'text-muted hover:text-ink'}`}
-                >
-                  {th === 'light' ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
-                  {t(th, lang)}
-                </button>
-              ))}
-            </div>
+            <ThemePicker theme={theme} onTheme={onTheme} lang={lang} />
           </Row>
 
           <div className="my-4 h-px bg-line" />
 
-          {/* session log: how often each mode was used, and the CSV export */}
+          {/* how often each mode was used on this account */}
           {usage && (
             <>
               <div className="flex items-baseline justify-between gap-3">
@@ -355,14 +394,6 @@ export function AccountMenu({ email, role, lang, theme, usage, onTheme, onLang, 
                   </li>
                 ))}
               </ul>
-              <a
-                href={CSV_URL}
-                download
-                className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-panel-strong text-sm font-extrabold text-ink shadow-raise ring-1 ring-line transition-transform hover:-translate-y-px active:translate-y-[2px] active:shadow-none"
-              >
-                <DownloadIcon className="h-5 w-5" />
-                {t('downloadCsv', lang)}
-              </a>
             </>
           )}
 

@@ -42,6 +42,12 @@
   --rose-bg: #ffe0ef;      --rose-ink: #b02a6b;      --rose-edge: #f5b5d3;
   --lime-bg: #ecf7cc;      --lime-ink: #4f7a12;      --lime-edge: #cde49a;
   --plum-bg: #f6def8;      --plum-ink: #8b2a9e;      --plum-edge: #e3b3ea;
+
+  /* charts (teacher dashboard): presenter modes = the first three reference categorical slots; stars = one amber
+     ramp, light to dark; gains/losses = status green/red (always printed with a sign) */
+  --series-1: #257de0;  --series-2: #f47230;  --series-3: #00b894;
+  --seq-1: #f5d06b;     --seq-2: #e09a00;     --seq-3: #a86a00;
+  --good: #1f8a4c;      --bad: #d2503a;
 }
 
 /* ---------- design tokens: dark ---------- */
@@ -82,6 +88,7 @@
   --rose-bg: #3f1a2c;      --rose-ink: #ff9ccb;      --rose-edge: #27101b;
   --lime-bg: #2a3812;      --lime-ink: #c2ea7c;      --lime-edge: #19230a;
   --plum-bg: #3a1a40;      --plum-ink: #eba8f5;      --plum-edge: #241028;
+--series-1: #338ced;  --series-2: #e76624;  --series-3: #00a888;  --seq-1: #6b4f0c;     --seq-2: #c48a06;     --seq-3: #f5c542;  --good: #4cc38a;      --bad: #ff7b5e;
 }
 
 /* ---------- expose the tokens to Tailwind (text-ink, bg-panel, shadow-raise, bg-mint-bg …) ---------- */
