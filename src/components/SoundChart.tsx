@@ -16,15 +16,19 @@ interface SoundChartProps {
   armed: boolean
   /** Called synchronously from the tap so the player can start media inside the user gesture. */
   onPress: (id: string) => void
+  /** Put a sound in the Word Builder (the card's "+" button). */
+  onAdd: (id: string) => void
+  /** False when the Word Builder is full. */
+  canAdd: boolean
 }
 
 /**
- * Composition 2: the sound cards. A tap plays the sound; a drag puts it in the Word Builder.
+ * Composition 2: the sound cards. A tap plays the sound; "+" or a drag puts it in the Word Builder.
  * On wide screens (lg) the panel is exactly as tall as the column beside it (App.tsx) and the cards scroll inside it,
  * under a fixed header; soft fades at the top and bottom show when there are more cards that way. On narrow screens
  * the cards simply flow with the page.
  */
-export function SoundChart({ manifest, lang, playingId, armed, onPress }: SoundChartProps) {
+export function SoundChart({ manifest, lang, playingId, armed, onPress, onAdd, canAdd }: SoundChartProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const [more, setMore] = useState({ up: false, down: false })
 
@@ -78,6 +82,9 @@ export function SoundChart({ manifest, lang, playingId, armed, onPress }: SoundC
                 voiced={s.voiced}
                 ariaLabel={`${cardLabel(s)} ${s.exampleWord}`}
                 onPress={onPress}
+                onAdd={onAdd}
+                addLabel={t('addToWord', lang, { sound: `${cardLabel(s)} ${s.exampleWord}` })}
+                canAdd={canAdd}
                 delayMs={i * 40}
               />
             ))}

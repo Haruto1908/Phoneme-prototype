@@ -46,11 +46,27 @@ export function stopSpeaking(): void {
 export async function speak(keys: VoiceKey[], lang: Lang, volume: number): Promise<void> {
   stopSpeaking()
   const mine = token
+  const text = keys.map((k) => voiceText(k, lang)).join(' ')
   const clips = (await clipIndex())[lang] ?? []
   if (mine !== token) return
   if (keys.every((k) => clips.includes(k))) {
-    playClips(keys.map((k) => asset(`audio/voice/${lang}/${k}.mp3`)), volume, mine, () => synth(keys, lang, volume, mine))
-  } else synth(keys, lang, volume, mine)
+    playClips(keys.map((k) => asset(`audio/voice/${lang}/${k}.mp3`)), volume, mine, () => synth(text, lang, volume, mine))
+  } else synth(text, lang, volume, mine)
+}
+
+/** Say one English word (the Word Builder's whole word; the words taught are English in every language). */
+export function speakWord(word: string, volume: number): void {
+  stopSpeaking()
+  synth(word, 'en', volume, token)
+}
+
+/** iOS only speaks after a tap has started speech once: call this inside the tap when speakWord comes later. */
+export function unlockSpeech(): void {
+  const s = typeof window !== 'undefined' ? window.speechSynthesis : undefined
+  if (!s) return
+  const u = new SpeechSynthesisUtterance(' ')
+  u.volume = 0
+  s.speak(u)
 }
 
 function playClips(urls: string[], volume: number, mine: number, fallback: () => void) {
@@ -68,7 +84,7 @@ function playClips(urls: string[], volume: number, mine: number, fallback: () =>
   next(0)
 }
 
-function synth(keys: VoiceKey[], lang: Lang, volume: number, mine: number) {
+function synth(text: string, lang: Lang, volume: number, mine: number) {
   const s = typeof window !== 'undefined' ? window.speechSynthesis : undefined
   if (!s) return
   const run = () => {
@@ -77,7 +93,7 @@ function synth(keys: VoiceKey[], lang: Lang, volume: number, mine: number) {
     const voice = pickVoice(voices, lang)
     // a device with voices but none for this language stays silent rather than read Japanese in an English accent
     if (voices.length && !voice) return
-    const u = new SpeechSynthesisUtterance(keys.map((k) => voiceText(k, lang)).join(' '))
+    const u = new SpeechSynthesisUtterance(text)
     u.lang = langInfo(lang).locale
     u.rate = 0.92 // a little slower for young children
     u.pitch = 1.05

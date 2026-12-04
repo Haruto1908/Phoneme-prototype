@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useManifest } from './lib/useManifest'
 import { asset, preloadMedia } from './lib/media'
 import { t, type Lang } from './lib/i18n'
-import { itemFor, type PlayItem } from './lib/plan'
+import { cardLabel, itemFor, type PlayItem } from './lib/plan'
+import { findWord, preloadWords } from './lib/dictionary'
 import type { Presenter, TileColor } from './types'
 import { TopBar } from './components/TopBar'
 import { SoundChart } from './components/SoundChart'
-import { WordBuilder } from './components/WordBuilder'
+import { MAX_BLOCKS, WordBuilder } from './components/WordBuilder'
 import { Player, type PlayerHandle } from './components/Player'
 import { Modal } from './components/Modal'
 import { Recorder, type RecorderTarget } from './components/Recorder'
@@ -101,6 +102,8 @@ export default function App({ user, lang, onLang, theme, onTheme, onLogout, onCh
     usageLog.mode(mode, event, lang).then(setUsage).catch(() => {})
   }, [settings.presenter, lang])
 
+  useEffect(preloadWords, [])
+
   useEffect(() => {
     if (state.status !== 'ready') return
     const { sounds } = state.manifest
@@ -128,14 +131,26 @@ export default function App({ user, lang, onLang, theme, onTheme, onLogout, onCh
     modal.current?.start(items)
   }
 
-  function onCardPress(id: string) {
+  /** A card's "+": into the block that is waiting, else the first empty one, else a new block at the end. */
+  function addToWord(id: string) {
+    const next = slots.slice()
     if (armed !== null) {
-      // a block is waiting: put the sound in it, then arm the next empty block (if any)
-      const next = slots.slice()
       next[armed] = id
-      setSlots(next)
+      // then arm the next empty block (if any)
       const following = next.findIndex((s, i) => i > armed && !s)
       setArmed(following === -1 ? null : following)
+    } else {
+      const empty = next.indexOf(null)
+      if (empty !== -1) next[empty] = id
+      else if (next.length < MAX_BLOCKS) next.push(id)
+      else return
+    }
+    setSlots(next)
+  }
+
+  function onCardPress(id: string) {
+    if (armed !== null) {
+      addToWord(id) // a block is waiting for this tap
       return
     }
     const item = itemFor(manifest, id, lang, presenter)
@@ -152,7 +167,7 @@ export default function App({ user, lang, onLang, theme, onTheme, onLogout, onCh
 
   /**
    * Word Builder: the filled blocks in order, two seconds per sound, close-ups only. In Both mode the avatar
-   * reads the whole row first, then the human reads it.
+   * reads the whole row first, then the human reads it. If the sounds make a real word, it is shown and said at the end.
    */
   function onBuildPlay() {
     const pass = (p: Presenter) =>
@@ -162,8 +177,11 @@ export default function App({ user, lang, onLang, theme, onTheme, onLogout, onCh
       })
     const items = presenter === 'both' ? [...pass('avatar'), ...pass('human')] : pass(presenter)
     if (!items.length) return
-    const word = pass(presenter === 'both' ? 'avatar' : presenter).map((i) => i.label).join(' ')
-    openModal(items, word)
+    const sounds = slots.flatMap((id) => manifest.sounds.find((s) => s.id === id) ?? [])
+    const label = sounds.map(cardLabel).join(' ')
+    const word = findWord(sounds.map((s) => s.ipa))
+    if (word) items.push({ id: `word:${word}`, label, color: items[0].color, clips: [], tongue: null, hint: '', seconds: null, word })
+    openModal(items, label)
   }
 
   /**
@@ -224,7 +242,7 @@ export default function App({ user, lang, onLang, theme, onTheme, onLogout, onCh
         {/* lg: the Sounds panel takes the row's height (set by the right column, at least the screen's free height)
             and scrolls its cards inside, so both columns end on the same line */}
         <div className="animate-rise relative lg:col-span-2 lg:min-h-[max(32rem,calc(100dvh-14rem))] [animation-delay:60ms]">
-          <SoundChart manifest={manifest} lang={lang} playingId={playingId} armed={armed !== null} onPress={onCardPress} />
+          <SoundChart manifest={manifest} lang={lang} playingId={playingId} armed={armed !== null} onPress={onCardPress} onAdd={addToWord} canAdd={slots.length < MAX_BLOCKS || slots.includes(null)} />
         </div>
         <div className="flex flex-col gap-4 sm:gap-5">
           <section className="panel animate-rise rounded-panel p-4 [animation-delay:120ms]" aria-label={t('watch', lang)}>

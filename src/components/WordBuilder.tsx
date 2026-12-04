@@ -29,7 +29,7 @@ interface WordBuilderProps {
 }
 
 /**
- * Composition 4: a row of blocks the child fills with sounds (drag a card in, or tap a block and then a card),
+ * Composition 4: a row of blocks the child fills with sounds (a card's "+", a drag, or tap a block and then a card),
  * with volume down / up and play at the top right.
  */
 export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, volume, onVolume, onPlay }: WordBuilderProps) {
@@ -54,6 +54,19 @@ export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, vo
     const b = rowRef.current?.children[armed] as HTMLElement | undefined
     b?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' })
   }, [armed])
+  // bring a block that was just filled into view (sideways only, so the page itself never jumps)
+  const prevSlots = useRef(slots)
+  useEffect(() => {
+    const i = slots.findIndex((s, n) => s && s !== prevSlots.current[n])
+    prevSlots.current = slots
+    const el = rowRef.current
+    const b = el?.children[i]
+    if (!el || !b) return
+    const row = el.getBoundingClientRect()
+    const r = b.getBoundingClientRect()
+    if (r.right > row.right) el.scrollBy({ left: r.right - row.right + 8, behavior: 'smooth' })
+    else if (r.left < row.left) el.scrollBy({ left: r.left - row.left - 8, behavior: 'smooth' })
+  }, [slots])
   /** While a card is dragged near either end of the row, scroll so the hidden blocks can be reached. */
   function edgeScroll(e: DragEvent<HTMLDivElement>) {
     const el = rowRef.current

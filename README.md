@@ -286,6 +286,11 @@ row and its assets; no component changes.
 
 Words (`words[]`) list a `sequence` of sound ids whose close-ups play in order.
 
+**Word Builder dictionary.** After the sounds play, the Word Builder shows the word they make and the device's voice says
+it. The words are in `public/words.json` (CMU Pronouncing Dictionary, common words only, rude words removed), looked up by
+the sounds' `ipa` in `src/lib/dictionary.ts`, so new sounds unlock new words by themselves. To change which words are in
+it, edit and run `scripts/make-words.mjs`.
+
 ## Placeholders
 
 Bruce's designer is producing the real icons. Until then:

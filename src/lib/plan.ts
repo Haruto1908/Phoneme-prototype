@@ -23,6 +23,8 @@ export interface PlayItem {
   hint: string
   /** Play only this many seconds of each clip, centred on its speech (Word Builder: one second per sound). */
   seconds: number | null
+  /** Set on the last item of a Word Builder row that makes a real word: shows its spelling and says it. No clips. */
+  word?: string
 }
 
 /** Card label: the simple pronunciation, e.g. "/th/", "/æ/". */

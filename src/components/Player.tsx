@@ -6,9 +6,10 @@ import { clipWindow, type PlayItem } from '../lib/plan'
 import { createThSideview, type ThSideview, type ThSound } from '../animations/th-sideview.js'
 import { createThFrontview, type ThFrontview } from '../animations/th-frontview.js'
 import { childPortrait, resolveChild, type ChildChoice } from '../lib/children'
-import { CloseIcon, MouthIcon, PlayIcon, ReplayIcon, TongueIcon } from './icons'
+import { CloseIcon, MouthIcon, PlayIcon, ReplayIcon, SpeakerIcon, TongueIcon } from './icons'
 import { ChildPicker, SectionTitle } from './controls'
 import { diag, errName } from '../lib/diag'
+import { speakWord, stopSpeaking, unlockSpeech } from '../lib/voice'
 
 export interface PlayerHandle {
   /** Must be called from the tap handler itself: iOS only lets media start with sound inside a user gesture. */
@@ -241,12 +242,27 @@ export function Player({ ref, lang, muted, volume, child, onChild, variant, idle
     anim.play()
   }
 
+  /** Reads mute and volume from the video element: this runs from timers, where the props may be old. */
+  function sayWord(word: string) {
+    const v = videoRef.current
+    if (v && !v.muted) speakWord(word, v.volume)
+  }
+
   function playItem(i: number) {
     const item = itemsRef.current[i]
     if (!item) return
     indexRef.current = i
     setIndex(i)
     setShowTongue(false)
+    if (item.word) {
+      // the sounds have played: show the word they make and say it
+      videoRef.current?.pause()
+      setWho(null)
+      setPhase('done')
+      report(null)
+      sayWord(item.word)
+      return
+    }
     setPhase('mouth')
     report(item.id)
     if (item.clips.length) playClip(0)
@@ -292,6 +308,8 @@ export function Player({ ref, lang, muted, volume, child, onChild, variant, idle
   function start(list: PlayItem[]) {
     if (!list.length) return
     stopMedia()
+    if (itemsRef.current.some((x) => x.word)) stopSpeaking()
+    if (list.some((x) => x.word)) unlockSpeech()
     itemsRef.current = list
     setItems(list)
     const firstTongue = list.find((x) => x.tongue)?.tongue
@@ -316,6 +334,7 @@ export function Player({ ref, lang, muted, volume, child, onChild, variant, idle
 
   function stop() {
     stopMedia()
+    if (itemsRef.current.some((x) => x.word)) stopSpeaking()
     const v = videoRef.current
     if (v) {
       v.removeAttribute('src')
@@ -379,22 +398,23 @@ export function Player({ ref, lang, muted, volume, child, onChild, variant, idle
   const item = items[index] ?? null
   const c = palette[item?.color ?? 'mint']
   const compact = variant === 'panel'
+  const soundCount = items.filter((x) => !x.word).length
   const single = items.length === 1
   const tongueAgain = phase === 'done' && single && items[0].tongue
 
   return (
     <div className={`flex h-full flex-col gap-3 ${compact ? '' : 'min-h-0'}`}>
       <header className="no-select flex items-center gap-3">
-        {item ? (
+        {item?.word ? null : item ? (
           <span className={`font-ipa font-bold leading-none ${compact ? 'text-4xl' : 'text-6xl'} ${c.ink}`}>{item.label}</span>
         ) : (
           <SectionTitle icon={<PlayIcon className="ml-0.5 h-5 w-5" />} tone="sky">
             {t('watch', lang)}
           </SectionTitle>
         )}
-        {items.length > 1 && (
+        {soundCount > 1 && !item?.word && (
           <span className="rounded-full bg-panel-strong/80 px-3 py-1 text-sm font-bold text-muted ring-1 ring-line">
-            {index + 1} / {items.length}
+            {index + 1} / {soundCount}
           </span>
         )}
         {/* side-view child: offered while the side view is on screen (outside the stage, so its menu is not clipped) */}
@@ -446,6 +466,20 @@ export function Player({ ref, lang, muted, volume, child, onChild, variant, idle
           ))}
         </div>
         {phase === 'idle' && idle && <div className="absolute inset-0">{idle}</div>}
+        {item?.word && (
+          <button
+            type="button"
+            aria-label={item.word}
+            onClick={() => sayWord(item.word as string)}
+            className={`no-select absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 sm:gap-5 ${c.bg} ${c.ink}`}
+          >
+            <span className="font-ipa text-lg font-bold opacity-80 sm:text-3xl">{item.label}</span>
+            <span className="animate-pop text-5xl font-black leading-none text-ink sm:text-8xl">{item.word}</span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-panel-strong shadow-raise ring-1 ring-line sm:h-14 sm:w-14">
+              <SpeakerIcon level={2} className="h-7 w-7" />
+            </span>
+          </button>
+        )}
         {who && !showTongue && phase !== 'idle' && (
           <span className={`no-select absolute left-3 top-3 rounded-full bg-panel-strong/90 px-3 py-1 text-sm font-extrabold shadow-raise ${c.ink}`}>
             {who === 'human' ? t('human', lang) : t('avatar', lang)}
