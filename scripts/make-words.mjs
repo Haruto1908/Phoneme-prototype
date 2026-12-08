@@ -24,8 +24,15 @@ const IPA = {
 const split = (s) => s.trim().split(/\s+/)
 /** On the rude list, but fine (and useful) for children. */
 const ALLOW = new Set(split('trap crack cracker gross peck pixie swallow tinkle spade spades gable'))
-/** Not words a child should be shown, though the lists have them. */
-const DROP = new Set(split('cant dont wont isnt didnt wasnt arent im ive em ho re mi uh sic cumming buss lite'))
+/** Not words a child should be shown, though the lists have them: non-words, then (Dec 7) sexual, rude, drug,
+ *  alcohol and violent words the rude-word list does not catch. */
+const DROP = new Set(split(`cant dont wont isnt didnt wasnt arent im ive em ho re mi uh sic cumming buss lite
+  dick dicks cock cocks prick pricks harlot harem stripper strippers erotic panties thong lingerie nipple nipples naked
+  nude virgin lust aroused erect hump humped humping screwed screwing sucks sex sexy sexual bra bras breast breasts
+  tampon urine urinate penthouse escort hustler bastard damn hell crap piss bloody
+  drug drugs opium ecstasy stoned cigarette cigarettes vodka whiskey gin booze cocktail beer beers drunk
+  kill killed kills killer killers killing murder murders murderer assassin assassinate sniper hostage hijack
+  hijacker hijacking corpse stab stabbed rape bomb bombs bombing bombers`))
 const CONTRACTIONS = split("can't don't won't isn't didn't wasn't aren't i'm i've it's that's he's she's we're let's")
 /** Words that sound the same: show the one a young child knows. */
 const PREFER = new Set(

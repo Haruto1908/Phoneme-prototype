@@ -81,6 +81,7 @@ const ARTICULATION: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
     d: 't と おなじ ばしょに したの先を つけて、のどを ふるわせながら はなす。「ドッ」。',
     n: 'したの先を 上の歯のうしろに つけたまま、「ンー」と声を出す。声は はなから出る（はなを つまむと 出ないよ）。',
     g: 'k と おなじ ばしょ（したの奥を 上あごの奥）に つけて、のどを ふるわせながら はなす。「グッ」。',
+    i: 'にっこり わらって 歯を ちかづけ、したを 高く前に あげて「イー」。',
   },
   ko: {
     th_voiceless: '혀끝을 이 사이에 살짝 물고, 혀 둘레로 바람을 불어. 목소리는 안 내.',
@@ -93,6 +94,7 @@ const ARTICULATION: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
     d: 't와 같은 곳에 혀끝을 대고, 목을 떨면서 떼. "드".',
     n: '혀끝을 윗니 뒤쪽에 붙인 채로 "은-" 하고 목소리를 내. 소리는 코로 나와 (코를 막으면 안 나와).',
     g: 'k와 같이 혀 뒤쪽을 입천장 뒤쪽에 붙이고, 목을 떨면서 떼. "그".',
+    i: '활짝 웃으면서 이를 가깝게 하고, 혀를 높이 앞으로 올려서 "이-".',
   },
   'es-MX': {
     th_voiceless: 'Pon la puntita de la lengua entre los dientes y sopla el aire alrededor. Sin voz.',
@@ -105,6 +107,7 @@ const ARTICULATION: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
     d: 'Como la t, pero con voz: la punta de la lengua detrás de los dientes de arriba, siente la vibración y suelta.',
     n: 'La punta de la lengua se queda detrás de los dientes de arriba y haces "nnn": la voz sale por la nariz.',
     g: 'Como la k, pero con voz: la parte de atrás de la lengua toca el paladar, siente la vibración y suelta.',
+    i: 'Sonríe con los dientes casi juntos y la lengua alta y hacia adelante: "iii".',
   },
 }
 

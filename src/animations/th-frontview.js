@@ -73,6 +73,9 @@ export const FRONT_POSES = {
   'n': { hold: P({ open: 10, up: 7, W: 51, tipUp: 1, tTop: 2 }) },
   // /g/: the same mouth as /k/ (tip down, back of the tongue up); the voice shows as buzz arcs during the closure
   'g': { hold: P({ open: 19, up: 7, W: 52, hump: 1, tTop: 3 }), rel: P({ open: 15, up: 5, W: 51, hump: 0.25, tTop: 3 }) },
+  // /i/: a wide smile with the teeth close together (upper teeth showing); the tongue is high, its wide front up near
+  // the edge of the lower teeth
+  'i': { hold: P({ open: 8, up: 10, W: 60, smile: 5, tTop: 0, tW: 34 }) },
 }
 /** Where things touch in the front view, and the air: same time windows as the side view's contacts / flows. */
 const FRONT_MARKS = {
@@ -87,6 +90,7 @@ const FRONT_MARKS = {
   'n': { touch: [[CX, UE - 0.5]], air: 'nose' },    // tip contact; the voice leaves through the nostrils, above the frame
   'g': { air: 'puff' },                              // like /k/ no front glow (the seal is at the back); a softer puff
   'æ': {},
+  'i': {},
 }
 
 function el(name, attrs = {}, parent) {

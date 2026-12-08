@@ -5,7 +5,7 @@
  *
  *   import { createThSideview } from './th-sideview.js'
  *   const anim = createThSideview(document.querySelector('#stage'), {
- *     sound: 'θ',                               // 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g'
+ *     sound: 'θ',                               // 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i'
  *     audio: { 'θ': 'audio/θ.mp3', 'ð': 'audio/ð.mp3' },
  *     portrait: PORTRAIT_GIRL,                  // photo-real face with a soft cutaway window (or null for the flat diagram)
  *     onTime: (t) => {}, onEnd: () => {},
@@ -219,6 +219,14 @@ const HOLD_AE = [
   [114.5, 142.5], [110.5, 146.5], [107.0, 151.5], [104.0, 157.0], [101.5, 162.5], [100.6, 167.1], [101.5, 175.0],
   [109.0, 177.0], [119.2, 171.6], [128.5, 167.5], [136.0, 161.0], [141.5, 155.5], [144.0, 151.5], [144.8, 149.7],
 ]
+// /i/ ("ee"): jaw +1° (teeth close together, lips spread). The tip rests down behind the lower incisors and the front
+// of the tongue arches HIGH and FORWARD under the hard palate, leaving only a narrow channel (≈1.5–3 mm below the dark
+// roof) for the voice; the root is pulled forward, opening the throat.
+const HOLD_I = [
+  [146.8, 143.4], [145.6, 140.6], [143.4, 137.6], [140.4, 134.8], [136.4, 131.8], [131.6, 128.9], [126.4, 127.7],
+  [121.0, 128.7], [116.0, 131.4], [111.6, 135.6], [107.6, 141.4], [104.2, 148.4], [101.6, 156.0], [101.5, 166.0],
+  [107.0, 170.5], [117.0, 166.5], [126.5, 160.0], [135.0, 153.0], [141.0, 148.6], [144.6, 146.4], [146.4, 145.0],
+]
 const TONGUE_FRONT_IDX = new Set([0, 1, 2, 3, 18, 19, 20])  // blade/tip: lag a little, so the teeth part before the tip moves
 const TONGUE_HI_RANGE = [1, 8]                                // moist highlight runs along the blade and dorsum between these points
 const TONGUE_HI_INSET = 1.4
@@ -407,6 +415,22 @@ export const SOUNDS = {
     steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Lift', 'The BACK of the tongue lifts and presses the soft roof at the back.'], ['Hum + let go', 'Voice on while the back is still up — feel the buzz — then it lets go: “g”.'], ['Back', 'Tongue relaxes.']],
     stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['もちあげる', 'したの「おく」を もちあげて、うわあごの おくに くっつける。'], ['ぶるっ＋はなす', 'おくを つけたまま のどを ぶるぶる、それから はなして「グッ」。（k との ちがいは のどの ふるえ）'], ['もどす', 'したを らくに する。']],
   },
+  // /i/ ("ee" as in teeth): a smile with the teeth close together; the tongue tip stays down behind the lower teeth while
+  // the front of the tongue rises high and forward, close under the roof, and the voice flows out through that narrow
+  // channel. Audio middle_3s/i.mp3 (audio/i.mp3 at 2x speed, −40 dB): audible 1.37–1.64 s.
+  'i': {
+    voiced: true, word: 'teeth', kind: 'hold', oval: CAVITY_OVAL, front: { cx: 154.5, cy: 139.9, rx: 7.0, ry: 2.9 },
+    hint: 'Smile, teeth close together, the tongue high and forward: “ee”.',
+    hintJa: 'にっこり わらって、はを ちかづけ、したを たかく まえに。「イー」。',
+    keys: [[1.02, 'rest'], [1.28, 'hold'], [1.74, 'hold'], [2.14, 'rest']],
+    poses: { hold: { pts: HOLD_I, jaw: 1, p: 1 } },
+    timing: { soundOn: 1.37, soundOff: 1.64, end: 2.7 },
+    stepTimes: [1.02, 1.37, 1.74],
+    // the voice passing through the narrow channel between the raised tongue and the roof, then out between the teeth
+    flows: [{ d: 'M 117 127.6 C 123 125.6, 130 126, 136 129 C 141 131.6, 145 135.6, 149.2 138.4 C 152.4 139.8, 156 140, 161 139.9 C 166 139.8, 171 139.5, 177 139.1', n: 5, speed: 1.2 }],
+    steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Smile', 'Lips spread in a smile, teeth close together. The tongue tip stays behind the bottom teeth.'], ['Eee', 'Voice on! The front of the tongue is high and forward, close to the roof.'], ['Back', 'Mouth relaxes.']],
+    stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['にっこり', 'くちを よこに ひいて にっこり。はは ちかづける。したの さきは したの はの うら。'], ['「イー」', 'こえを だす。したの まえが たかく まえに あがって、うわあごに ちかい。'], ['もどす', 'くちを らくに する。']],
+  },
 }
 for (const s in SOUNDS) {
   const c = SOUNDS[s]
@@ -538,7 +562,7 @@ function el(name, attrs = {}, parent) {
 /**
  * @param {HTMLElement} container
  * @param {object} [options]
- * @param {'θ'|'ð'|'ɹ'|'k'|'æ'|'t'|'l'|'d'|'n'|'g'} [options.sound]
+ * @param {'θ'|'ð'|'ɹ'|'k'|'æ'|'t'|'l'|'d'|'n'|'g'|'i'} [options.sound]
  * @param {Record<string,string>} [options.audio]   sound → audio URL (3 s clips)
  * @param {HTMLAudioElement} [options.audioElement] element to play through (pass one unlocked by a tap on iOS)
  * @param {number} [options.rate] playback speed, 1 = normal (0.25 / 0.5 / 0.75 slow it down); change it with setRate()

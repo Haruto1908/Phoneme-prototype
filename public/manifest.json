@@ -220,6 +220,26 @@
       "humanPoster": "video/human_g.jpg",
       "humanSpeech": [0.77, 1.00],
       "tongue": { "module": "th", "sound": "g" }
+    },
+    {
+      "id": "i",
+      "ipa": "i",
+      "card": "i",
+      "symbols": { "blast": "ee", "alt1": "i", "alt2": "ē" },
+      "exampleWord": "teeth",
+      "cue": "teeth",
+      "figure": "assets/figures/teeth.jpg",
+      "color": "lavender",
+      "audio": "audio/i.mp3",
+      "audioWindow": [1.0, 2.0],
+      "articulation": "Smile, teeth close together, tongue high and forward: \"ee\".",
+      "video": "video/avatar_i.mp4",
+      "poster": "video/avatar_i.jpg",
+      "speech": [1.37, 1.64],
+      "humanVideo": "video/human_i.mp4",
+      "humanPoster": "video/human_i.jpg",
+      "humanSpeech": [0.45, 0.67],
+      "tongue": { "module": "th", "sound": "i" }
     }
   ],
   "words": [
