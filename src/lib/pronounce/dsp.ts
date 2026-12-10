@@ -22,6 +22,12 @@ const NFFT = 1024
 const N_MEL = 24
 /** Number of low-order cosine components of the utterance mean removed as "tilt" (mic / room colouring). */
 const TILT_ORDER = 3
+/**
+ * Mean spectral centroid (Hz) above which an utterance is a hiss (/s/, /θ/…) and keeps its tilt: a steady fricative's
+ * spectrum *is* mostly slope (all its energy high up), so removing the slope would erase the sound itself. With this,
+ * /s/ went from rank 5 and 9 to rank 1 across speakers (avatar vs human teacher held out); /θ/ improved, no sound worse.
+ */
+const FRICATIVE_CENTROID = 3500
 
 export interface Features {
   /** log-mel frames (tilt-removed, level-normalised) with deltas appended: length 2 × N_MEL */
@@ -210,7 +216,10 @@ export function analyze(raw: Float32Array, warp = 1): Features {
   //    the bands. Full per-band mean subtraction (CMN) would also erase the sound itself when the whole utterance
   //    is one steady phoneme, so only the smooth part of the utterance mean (its first TILT_ORDER cosine
   //    components) is removed; formant and fricative peaks stay.
-  const norm = removeTilt(levelled)
+  //    A hiss keeps its slope (see FRICATIVE_CENTROID).
+  let cSum = 0
+  speech.forEach((s, i) => { if (s) cSum += centroids[i] })
+  const norm = cSum / nSpeech > FRICATIVE_CENTROID ? levelled : removeTilt(levelled)
   // 3. deltas: how each band changes frame to frame — the burst of a stop, the glide of /ɹ/ — appended so the
   //    alignment follows articulation, not just the average timbre
   const withDeltas = appendDeltas(norm)

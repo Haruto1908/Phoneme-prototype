@@ -240,6 +240,26 @@
       "humanPoster": "video/human_i.jpg",
       "humanSpeech": [0.45, 0.67],
       "tongue": { "module": "th", "sound": "i" }
+    },
+    {
+      "id": "s",
+      "ipa": "s",
+      "card": "s",
+      "symbols": { "blast": "s", "alt1": "s", "alt2": "s" },
+      "exampleWord": "sun",
+      "cue": "sun",
+      "figure": "assets/figures/sun.jpg",
+      "color": "sky",
+      "audio": "audio/s.mp3",
+      "audioWindow": [1.0, 2.0],
+      "articulation": "Teeth together, tongue tip close to (not touching) the bump behind the top teeth: blow a snake’s \"sss\".",
+      "video": "video/avatar_s.mp4",
+      "poster": "video/avatar_s.jpg",
+      "speech": [1.30, 1.69],
+      "humanVideo": "video/human_s.mp4",
+      "humanPoster": "video/human_s.jpg",
+      "humanSpeech": [0.60, 0.94],
+      "tongue": { "module": "th", "sound": "s" }
     }
   ],
   "words": [

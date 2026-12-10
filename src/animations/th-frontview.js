@@ -76,6 +76,9 @@ export const FRONT_POSES = {
   // /i/: a wide smile with the teeth close together (upper teeth showing); the tongue is high, its wide front up near
   // the edge of the lower teeth
   'i': { hold: P({ open: 8, up: 10, W: 60, smile: 5, tTop: 0, tW: 34 }) },
+  // /s/: teeth almost together, lips a little apart and spread (both rows of teeth showing); the tip is raised toward
+  // the ridge behind the upper teeth but stops short of it (tipUp < 1), and the air hisses out between the teeth
+  's': { hold: P({ open: 10, up: 9, W: 56, smile: 3, tipUp: 0.7, tTop: 2 }) },
 }
 /** Where things touch in the front view, and the air: same time windows as the side view's contacts / flows. */
 const FRONT_MARKS = {
@@ -91,6 +94,7 @@ const FRONT_MARKS = {
   'g': { air: 'puff' },                              // like /k/ no front glow (the seal is at the back); a softer puff
   'æ': {},
   'i': {},
+  's': { air: 'hiss' },   // a narrow, fast stream from the middle of the teeth (no touch: the tip only comes close)
 }
 
 function el(name, attrs = {}, parent) {
@@ -336,6 +340,16 @@ export function createThFrontview(container, options = {}) {
         const x = CX + side * (13 + v * 7), y = 128 - v * 34
         d.setAttribute('transform', `translate(${f(x)} ${f(y)}) rotate(${side > 0 ? -72 : -108})`)
         d.setAttribute('opacity', f(aw * Math.min(1, v * 5) * (1 - v)))
+        return
+      }
+      if (m.air === 'hiss' && aw) {
+        // /s/: small, quick particles squeezed out of the gap between the teeth, coming straight at the viewer (they
+        // grow as they come closer) in a narrow fan — the snake's hiss
+        if (k >= 10) { d.setAttribute('opacity', '0'); return }
+        const v = ((t - flows[0].from) * 2.6 + k / 10) % 1, lane = (k % 5) - 2
+        const x = CX + lane * (2 + v * 13), y = UE + 3.5 + v * 9
+        d.setAttribute('transform', `translate(${f(x)} ${f(y)}) rotate(${f(lane * 12)}) scale(${f(0.35 + v * 0.85)})`)
+        d.setAttribute('opacity', f(aw * Math.min(1, v * 6) * (1 - v)))
         return
       }
       if (m.air !== 'around' || !aw) { d.setAttribute('opacity', '0'); return }

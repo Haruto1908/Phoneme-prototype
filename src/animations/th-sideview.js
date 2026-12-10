@@ -5,7 +5,7 @@
  *
  *   import { createThSideview } from './th-sideview.js'
  *   const anim = createThSideview(document.querySelector('#stage'), {
- *     sound: 'θ',                               // 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i'
+ *     sound: 'θ',                               // 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i' | 's'
  *     audio: { 'θ': 'audio/θ.mp3', 'ð': 'audio/ð.mp3' },
  *     portrait: PORTRAIT_GIRL,                  // photo-real face with a soft cutaway window (or null for the flat diagram)
  *     onTime: (t) => {}, onEnd: () => {},
@@ -227,6 +227,14 @@ const HOLD_I = [
   [121.0, 128.7], [116.0, 131.4], [111.6, 135.6], [107.6, 141.4], [104.2, 148.4], [101.6, 156.0], [101.5, 166.0],
   [107.0, 170.5], [117.0, 166.5], [126.5, 160.0], [135.0, 153.0], [141.0, 148.6], [144.6, 146.4], [146.4, 145.0],
 ]
+// /s/: jaw +0.6° (teeth almost together). Like /t/ the tip–blade rises to the alveolar ridge, but it stops just SHORT
+// of it: a narrow groove (≈1.5–2 mm) is left between the tip and the ridge, and the air is forced through it at speed
+// and hits the back of the upper teeth — that is the hiss. The sides of the tongue seal along the upper side teeth.
+const HOLD_S = [
+  [144.9, 130.6], [142.6, 130.3], [139.8, 130.9], [136.5, 131.6], [132.0, 131.9], [127.5, 132.5], [123.0, 133.9],
+  [118.5, 136.5], [114.5, 140.5], [110.5, 145.5], [106.5, 151.0], [103.0, 157.5], [99.5, 163.0], [100.5, 169.5],
+  [107.0, 171.5], [117.0, 167.0], [126.5, 160.5], [135.0, 153.5], [141.5, 147.0], [144.6, 141.0], [145.8, 135.2],
+]
 const TONGUE_FRONT_IDX = new Set([0, 1, 2, 3, 18, 19, 20])  // blade/tip: lag a little, so the teeth part before the tip moves
 const TONGUE_HI_RANGE = [1, 8]                                // moist highlight runs along the blade and dorsum between these points
 const TONGUE_HI_INSET = 1.4
@@ -431,6 +439,23 @@ export const SOUNDS = {
     steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Smile', 'Lips spread in a smile, teeth close together. The tongue tip stays behind the bottom teeth.'], ['Eee', 'Voice on! The front of the tongue is high and forward, close to the roof.'], ['Back', 'Mouth relaxes.']],
     stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['にっこり', 'くちを よこに ひいて にっこり。はは ちかづける。したの さきは したの はの うら。'], ['「イー」', 'こえを だす。したの まえが たかく まえに あがって、うわあごに ちかい。'], ['もどす', 'くちを らくに する。']],
   },
+  // /s/ (as in sun): teeth almost together; the tongue tip comes up CLOSE to the bump behind the top teeth but does
+  // not touch it, and the air hisses fast through that narrow gap onto the teeth. No voice (the partner /z/ adds it).
+  // Audio middle_3s/s.mp3 (audio/s.mp3, −35 dB): audible 1.30–1.69 s.
+  's': {
+    voiced: false, word: 'sun', kind: 'hold', oval: CAVITY_OVAL, front: { cx: 154.5, cy: 139.6, rx: 6.8, ry: 2.6 },
+    hint: 'Teeth together, tongue tip close to the bump behind the top teeth — blow a snake’s “sss”.',
+    hintJa: 'はを あわせて、したの さきを うえの はの うらの でっぱりに ちかづけて（つけない）、ヘビの「スー」。',
+    keys: [[0.98, 'rest'], [1.20, 'hold'], [1.80, 'hold'], [2.20, 'rest']],
+    poses: { hold: { pts: HOLD_S, jaw: 0.6, p: 1 } },
+    timing: { soundOn: 1.30, soundOff: 1.69, end: 2.7 },
+    stepTimes: [0.98, 1.30, 1.80],
+    // a fast, slightly rough stream: from over the blade, squeezed through the groove under the ridge, onto the back of
+    // the upper teeth and out between them
+    flows: [{ d: 'M 126 131 C 132 130, 138 129.2, 142.6 129.4 C 145.4 129.5, 147 130.6, 148.2 133 C 149.2 135.6, 150.6 138, 153.6 139 C 158 139.8, 164 139.6, 171 139.1 C 173.5 138.9, 175.5 138.8, 178 138.6', n: 10, speed: 2.4, rough: 0.35 }],
+    steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Teeth together', 'Teeth close together. The tongue TIP comes up near the bump behind the top teeth — but doesn’t touch.'], ['Sss', 'Blow! The air hisses through the tiny gap, like a snake. No voice.'], ['Back', 'Tongue relaxes.']],
+    stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['はを あわせる', 'はを ちかづけて、したの「さき」を うえの はの うらの でっぱりに ちかづける（さわらない）。'], ['「スー」', 'いきを ふく！ ちいさな すきまから、ヘビみたいに「スー」。こえは ださない。（「す」の「ウ」は いらない）'], ['もどす', 'したを らくに する。']],
+  },
 }
 for (const s in SOUNDS) {
   const c = SOUNDS[s]
@@ -562,7 +587,7 @@ function el(name, attrs = {}, parent) {
 /**
  * @param {HTMLElement} container
  * @param {object} [options]
- * @param {'θ'|'ð'|'ɹ'|'k'|'æ'|'t'|'l'|'d'|'n'|'g'|'i'} [options.sound]
+ * @param {'θ'|'ð'|'ɹ'|'k'|'æ'|'t'|'l'|'d'|'n'|'g'|'i'|'s'} [options.sound]
  * @param {Record<string,string>} [options.audio]   sound → audio URL (3 s clips)
  * @param {HTMLAudioElement} [options.audioElement] element to play through (pass one unlocked by a tap on iOS)
  * @param {number} [options.rate] playback speed, 1 = normal (0.25 / 0.5 / 0.75 slow it down); change it with setRate()

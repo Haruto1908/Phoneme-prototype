@@ -172,7 +172,8 @@ feedback.
 
 1. The recording is trimmed and turned into log-mel frames (50 ms, 10 ms hop, 24 bands), each
    level-normalised, with the utterance's broad spectral tilt removed (microphone/room
-   colouring) and frame-to-frame deltas appended. Frames are compared by *shape* (cosine
+   colouring; a hiss such as /s/, mean centroid above 3.5 kHz, keeps its tilt, because for a
+   steady fricative the tilt *is* the sound) and frame-to-frame deltas appended. Frames are compared by *shape* (cosine
    distance of spectrum and deltas), which made a man's and a woman's /k/ agree.
 2. It is aligned (DTW) against **every sound we teach, from every model voice** — the avatar's
    clip and the human teacher's — at seven vocal-tract-length warps (children's formants sit
