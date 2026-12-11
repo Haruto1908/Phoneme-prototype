@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type ReactNode, type WheelEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type FormEvent, type ReactNode, type WheelEvent } from 'react'
 import type { Manifest } from '../types'
 import { palette } from './palette'
 import { cardLabel } from '../lib/plan'
 import { t, type Lang } from '../lib/i18n'
 import { asset } from '../lib/media'
 import { CARD_DRAG_TYPE, cardDrag } from '../lib/drag'
+import { findSounds, type WordSound } from '../lib/dictionary'
 import { BlocksIcon, MinusIcon, PlayIcon, PlusIcon, VolumeDownIcon, VolumeUpIcon } from './icons'
 import { SectionTitle } from './controls'
 
@@ -34,6 +35,9 @@ interface WordBuilderProps {
  */
 export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, volume, onVolume, onPlay }: WordBuilderProps) {
   const [over, setOver] = useState<number | null>(null)
+  /** Reverse Word Builder: the typed word, and what it turned into (its sounds, or why not). */
+  const [query, setQuery] = useState('')
+  const [found, setFound] = useState<{ word: string; sounds: WordSound[] } | { error: string } | null>(null)
   const soundById = new Map(manifest.sounds.map((s) => [s.id, s]))
   const filled = slots.filter((s): s is string => !!s)
 
@@ -119,6 +123,20 @@ export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, vo
     onSlots(slots.slice(0, -1))
     if (armed !== null && armed >= slots.length - 1) onArmed(null)
   }
+  /** Type "cat" → its sounds k æ t go into the blocks (a sound with no card yet leaves its block empty), ready to Play. */
+  function onFind(e: FormEvent) {
+    e.preventDefault()
+    const word = query.trim()
+    if (!word) return
+    const sounds = findSounds(word, manifest.sounds)
+    if (!sounds) return setFound({ error: t('wbNoWord', lang, { word }) })
+    if (sounds.length > MAX_BLOCKS) return setFound({ error: t('wbTooLong', lang, { word }) })
+    setFound({ word, sounds })
+    onSlots(sounds.map((x) => x.id))
+    onArmed(null)
+  }
+  const missing = found && 'sounds' in found ? [...new Set(found.sounds.filter((x) => !x.id).map((x) => `/${x.ipa}/`))] : []
+
   const level = Math.round(volume / VOLUME_STEP)
   const steps = Math.round(1 / VOLUME_STEP)
 
@@ -216,6 +234,59 @@ export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, vo
           </SmallButton>
         </div>
       </div>
+
+      {/* Reverse Word Builder (for a teacher): type a word, see the sounds that make it */}
+      <form onSubmit={onFind} className="flex items-center gap-2">
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setFound(null)
+          }}
+          placeholder={t('wbFind', lang)}
+          aria-label={t('wbFind', lang)}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={24}
+          className="min-w-0 flex-1 rounded-full bg-sunk px-4 py-2 text-sm font-semibold text-ink ring-1 ring-line placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink/40"
+        />
+        <button
+          type="submit"
+          disabled={!query.trim()}
+          className="shrink-0 rounded-full bg-panel-strong px-3.5 py-2 text-sm font-bold text-ink shadow-raise ring-1 ring-line transition-[transform,box-shadow] hover:-translate-y-px active:translate-y-[2px] active:shadow-none disabled:opacity-35 disabled:hover:translate-y-0"
+        >
+          {t('wbFindGo', lang)}
+        </button>
+      </form>
+      {found && (
+        <div className="flex flex-col gap-1.5" role="status">
+          {'error' in found ? (
+            <p className="text-sm font-semibold text-muted">{found.error}</p>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 text-lg font-black text-ink">{found.word}</span>
+                <span className="text-muted" aria-hidden="true">=</span>
+                {found.sounds.map((x, i) => {
+                  const card = x.id ? soundById.get(x.id) : undefined
+                  const c = card ? palette[card.color] : null
+                  return (
+                    <span
+                      key={i}
+                      className={`font-ipa rounded-xl px-2.5 py-1 text-base font-bold leading-none ${c ? `${c.bg} ${c.ink}` : 'border-2 border-dashed border-ink/25 text-ink/45'}`}
+                    >
+                      {card ? cardLabel(card) : x.ipa}
+                    </span>
+                  )
+                })}
+              </div>
+              {missing.length > 0 && <p className="text-xs font-semibold text-muted">{t('wbMissing', lang, { sounds: missing.join(' ') })}</p>}
+            </>
+          )}
+        </div>
+      )}
 
       {/* mt-auto: when the panel is stretched to line up with the Sounds panel, the hint sits at its bottom */}
       <p className="mt-auto text-xs font-medium text-muted">{t('wbHint', lang)}</p>

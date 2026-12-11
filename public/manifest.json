@@ -260,6 +260,26 @@
       "humanPoster": "video/human_s.jpg",
       "humanSpeech": [0.60, 0.94],
       "tongue": { "module": "th", "sound": "s" }
+    },
+    {
+      "id": "uh",
+      "ipa": "ʌ",
+      "card": "ʌ",
+      "symbols": { "blast": "u", "alt1": "ʌ", "alt2": "ŭ" },
+      "exampleWord": "duck",
+      "cue": "duck",
+      "figure": "assets/figures/duck.jpg",
+      "color": "mint",
+      "audio": "audio/uh.mp3",
+      "audioWindow": [1.0, 2.0],
+      "articulation": "Mouth a little open and relaxed, tongue resting low in the middle: a short \"uh\".",
+      "video": "video/avatar_uh.mp4",
+      "poster": "video/avatar_uh.jpg",
+      "speech": [1.39, 1.61],
+      "humanVideo": "video/human_uh.mp4",
+      "humanPoster": "video/human_uh.jpg",
+      "humanSpeech": [0.64, 0.83],
+      "tongue": { "module": "th", "sound": "ʌ" }
     }
   ],
   "words": [

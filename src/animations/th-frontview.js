@@ -79,6 +79,9 @@ export const FRONT_POSES = {
   // /s/: teeth almost together, lips a little apart and spread (both rows of teeth showing); the tip is raised toward
   // the ridge behind the upper teeth but stops short of it (tipUp < 1), and the air hisses out between the teeth
   's': { hold: P({ open: 10, up: 9, W: 56, smile: 3, tipUp: 0.7, tTop: 2 }) },
+  // /ʌ/: relaxed and medium open (less than /æ/), lips neutral (no smile, no rounding); the tongue lies low and flat
+  // in the middle, just under the edge of the lower teeth
+  'ʌ': { hold: P({ open: 24, up: 8, W: 54, smile: 0, tTop: -5, tW: 32 }) },
 }
 /** Where things touch in the front view, and the air: same time windows as the side view's contacts / flows. */
 const FRONT_MARKS = {
@@ -94,7 +97,8 @@ const FRONT_MARKS = {
   'g': { air: 'puff' },                              // like /k/ no front glow (the seal is at the back); a softer puff
   'æ': {},
   'i': {},
-  's': { air: 'hiss' },   // a narrow, fast stream from the middle of the teeth (no touch: the tip only comes close)
+  's': { air: 'hiss' },
+  'ʌ': {},   // a narrow, fast stream from the middle of the teeth (no touch: the tip only comes close)
 }
 
 function el(name, attrs = {}, parent) {

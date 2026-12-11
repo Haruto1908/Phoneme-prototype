@@ -1,4 +1,6 @@
-// Make the Word Builder's phonetic dictionary: public/words.json, { "kæt": "cat", … }.
+// Make the Word Builder's phonetic dictionary: public/words.json, { "kæt": "cat", … }, and for the reverse
+// Word Builder public/words-also.json, { "sun": ["sʌn"], … }: the words that lost their sounds to another word
+// (sun / son) and the other ways to say a word (read: ɹid / ɹɛd).
 //
 //   npm i --no-save cmu-pronouncing-dictionary wordlist-english cuss
 //   node scripts/make-words.mjs
@@ -25,14 +27,16 @@ const split = (s) => s.trim().split(/\s+/)
 /** On the rude list, but fine (and useful) for children. */
 const ALLOW = new Set(split('trap crack cracker gross peck pixie swallow tinkle spade spades gable'))
 /** Not words a child should be shown, though the lists have them: non-words, then (Dec 7) sexual, rude, drug,
- *  alcohol and violent words the rude-word list does not catch. */
+ *  alcohol and violent words the rude-word list does not catch; Dec 11, more that the /ʌ/ sound unlocked. */
 const DROP = new Set(split(`cant dont wont isnt didnt wasnt arent im ive em ho re mi uh sic cumming buss lite
   dick dicks cock cocks prick pricks harlot harem stripper strippers erotic panties thong lingerie nipple nipples naked
   nude virgin lust aroused erect hump humped humping screwed screwing sucks sex sexy sexual bra bras breast breasts
   tampon urine urinate penthouse escort hustler bastard damn hell crap piss bloody
   drug drugs opium ecstasy stoned cigarette cigarettes vodka whiskey gin booze cocktail beer beers drunk
   kill killed kills killer killers killing murder murders murderer assassin assassinate sniper hostage hijack
-  hijacker hijacking corpse stab stabbed rape bomb bombs bombing bombers`))
+  hijacker hijacking corpse stab stabbed rape bomb bombs bombing bombers
+  drugged druggist druggists cuss cussed tequila gun guns gunned gunfire gunman thug thugs cult cults occult sultry lusty
+  cretin sucked`))
 const CONTRACTIONS = split("can't don't won't isn't didn't wasn't aren't i'm i've it's that's he's she's we're let's")
 /** Words that sound the same: show the one a young child knows. */
 const PREFER = new Set(
@@ -52,12 +56,14 @@ for (const tier of [10, 20, 35, 40])
   }
 
 const best = new Map()
+const all = [] // every [word, key] kept, for words-also.json
 for (const [entry, arpabet] of Object.entries(dictionary)) {
   const word = entry.replace(/\(\d+\)$/, '') // "and(1)" is a second way to say "and"
   if (!rank.has(word)) continue
   const sounds = arpabet.split(' ').map((p) => IPA[p.replace(/\d/, '')])
   if (sounds.length < 2 || sounds.length > MAX_SOUNDS) continue
   const key = sounds.join('')
+  all.push([word.replace(/^i(?=$|')/, 'I'), key])
   // a word's main pronunciation beats another word's second one; then the child's word; then the more common word
   const score = (word === entry ? 0 : 1000) + (PREFER.has(word) ? 0 : 100) + rank.get(word)
   const old = best.get(key)
@@ -67,3 +73,13 @@ for (const [entry, arpabet] of Object.entries(dictionary)) {
 const out = Object.fromEntries([...best].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, v.word]))
 fs.writeFileSync(path.join(root, 'public/words.json'), JSON.stringify(out) + '\n')
 console.log(`public/words.json: ${best.size} words`)
+
+const also = {}
+for (const [word, key] of all) {
+  if (best.get(key).word === word) continue // already in words.json
+  const list = (also[word.toLowerCase()] ??= [])
+  if (!list.includes(key)) list.push(key)
+}
+const sorted = Object.fromEntries(Object.keys(also).sort().map((w) => [w, also[w]]))
+fs.writeFileSync(path.join(root, 'public/words-also.json'), JSON.stringify(sorted) + '\n')
+console.log(`public/words-also.json: ${Object.keys(sorted).length} words`)

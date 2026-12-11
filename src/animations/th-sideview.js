@@ -5,7 +5,7 @@
  *
  *   import { createThSideview } from './th-sideview.js'
  *   const anim = createThSideview(document.querySelector('#stage'), {
- *     sound: 'θ',                               // 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i' | 's'
+ *     sound: 'θ',                               // 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i' | 's' | 'ʌ'
  *     audio: { 'θ': 'audio/θ.mp3', 'ð': 'audio/ð.mp3' },
  *     portrait: PORTRAIT_GIRL,                  // photo-real face with a soft cutaway window (or null for the flat diagram)
  *     onTime: (t) => {}, onEnd: () => {},
@@ -235,6 +235,14 @@ const HOLD_S = [
   [118.5, 136.5], [114.5, 140.5], [110.5, 145.5], [106.5, 151.0], [103.0, 157.5], [99.5, 163.0], [100.5, 169.5],
   [107.0, 171.5], [117.0, 167.0], [126.5, 160.5], [135.0, 153.5], [141.5, 147.0], [144.6, 141.0], [145.8, 135.2],
 ]
+// /ʌ/ ("uh" as in duck): jaw +3.5° — open, but less than /æ/. A relaxed, neutral tongue: the tip rests behind the lower
+// incisors, the body lies low in the middle of the mouth (lower than /i/, a little higher and further back than /æ/'s
+// flat, forward tongue); nothing touches, and the lips are neither spread nor rounded.
+const HOLD_UH = [
+  [143.7, 146.4], [141.7, 143.9], [138.5, 140.8], [134.3, 138.1], [129.1, 136.3], [123.4, 135.6], [117.9, 136.5],
+  [113.1, 139.3], [109.3, 143.9], [106.0, 149.7], [103.2, 155.8], [100.9, 161.7], [100.2, 166.6], [101.2, 174.6],
+  [108.7, 176.4], [118.8, 170.7], [128.0, 166.5], [135.5, 159.9], [141.0, 154.2], [143.4, 150.0], [144.2, 148.1],
+]
 const TONGUE_FRONT_IDX = new Set([0, 1, 2, 3, 18, 19, 20])  // blade/tip: lag a little, so the teeth part before the tip moves
 const TONGUE_HI_RANGE = [1, 8]                                // moist highlight runs along the blade and dorsum between these points
 const TONGUE_HI_INSET = 1.4
@@ -456,6 +464,19 @@ export const SOUNDS = {
     steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Teeth together', 'Teeth close together. The tongue TIP comes up near the bump behind the top teeth — but doesn’t touch.'], ['Sss', 'Blow! The air hisses through the tiny gap, like a snake. No voice.'], ['Back', 'Tongue relaxes.']],
     stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['はを あわせる', 'はを ちかづけて、したの「さき」を うえの はの うらの でっぱりに ちかづける（さわらない）。'], ['「スー」', 'いきを ふく！ ちいさな すきまから、ヘビみたいに「スー」。こえは ださない。（「す」の「ウ」は いらない）'], ['もどす', 'したを らくに する。']],
   },
+  // /ʌ/ ("uh" as in duck): a short, relaxed "uh" — the jaw drops a little (less than /æ/), lips relaxed, the tongue
+  // resting low in the middle of the mouth. Audio middle_3s/ʌ.mp3 (audio/ʌ.mp3 at 2x speed, −35 dB): audible 1.39–1.61 s.
+  'ʌ': {
+    voiced: true, word: 'duck', kind: 'hold', oval: CAVITY_OVAL, front: { cx: 154.5, cy: 140.7, rx: 6.6, ry: 3.9 },
+    hint: 'Mouth a little open and relaxed, tongue resting low in the middle: a short “uh”.',
+    hintJa: 'くちを すこし あけて らくに、したは ひくく まんなかに。みじかく「ア」。',
+    keys: [[1.06, 'rest'], [1.32, 'hold'], [1.70, 'hold'], [2.10, 'rest']],
+    poses: { hold: { pts: HOLD_UH, jaw: 3.5, p: 1 } },
+    timing: { soundOn: 1.39, soundOff: 1.61, end: 2.7 },
+    stepTimes: [1.06, 1.39, 1.70],
+    steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Drop', 'The jaw drops a little. Lips relaxed — no smile, no circle. The tongue rests low in the middle.'], ['Uh', 'Voice on — a short “uh”, like “duck” or “cup”.'], ['Back', 'Mouth closes.']],
+    stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['すこし あける', 'あごを すこし さげる。くちびるは らくに（よこにも まるくも しない）。したは ひくく まんなかに。'], ['「ア」', 'こえを だして、みじかく「ア」。「ダック」の ア。（「アップル」の ア より くちは ちいさく）'], ['もどす', 'くちを とじる。']],
+  },
 }
 for (const s in SOUNDS) {
   const c = SOUNDS[s]
@@ -587,7 +608,7 @@ function el(name, attrs = {}, parent) {
 /**
  * @param {HTMLElement} container
  * @param {object} [options]
- * @param {'θ'|'ð'|'ɹ'|'k'|'æ'|'t'|'l'|'d'|'n'|'g'|'i'|'s'} [options.sound]
+ * @param {'θ'|'ð'|'ɹ'|'k'|'æ'|'t'|'l'|'d'|'n'|'g'|'i'|'s'|'ʌ'} [options.sound]
  * @param {Record<string,string>} [options.audio]   sound → audio URL (3 s clips)
  * @param {HTMLAudioElement} [options.audioElement] element to play through (pass one unlocked by a tap on iOS)
  * @param {number} [options.rate] playback speed, 1 = normal (0.25 / 0.5 / 0.75 slow it down); change it with setRate()

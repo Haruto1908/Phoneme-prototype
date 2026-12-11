@@ -24,6 +24,7 @@ export const SOUND_META: Record<string, SoundMeta> = {
   g: { id: 'g', voiced: true, held: false },
   i: { id: 'i', voiced: true, held: true },
   s: { id: 's', voiced: false, held: true },
+  uh: { id: 'uh', voiced: true, held: true },
 }
 
 /**

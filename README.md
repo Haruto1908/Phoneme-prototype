@@ -292,6 +292,11 @@ it. The words are in `public/words.json` (CMU Pronouncing Dictionary, common wor
 the sounds' `ipa` in `src/lib/dictionary.ts`, so new sounds unlock new words by themselves. To change which words are in
 it, edit and run `scripts/make-words.mjs`.
 
+**Reverse Word Builder.** For a teacher: type a word under the blocks ("cat") and the app shows the sounds that make it
+(/k/ /æ/ /t/) and puts them in the blocks, ready to Play. A sound the chart has no card for yet is shown dashed and
+leaves its block empty. Words that share their sounds with another word (sun / son) or can be said two ways (read) come
+from `public/words-also.json`, written by the same script.
+
 ## Placeholders
 
 Bruce's designer is producing the real icons. Until then:
