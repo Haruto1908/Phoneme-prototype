@@ -81,6 +81,8 @@ export const FRONT_POSES = {
   's': { hold: P({ open: 10, up: 9, W: 56, smile: 3, tipUp: 0.7, tTop: 2 }) },
   // /ʌ/: relaxed and medium open (less than /æ/), lips neutral (no smile, no rounding); the tongue lies low and flat
   // in the middle, just under the edge of the lower teeth
+  // /ɪ/: between /i/ and /ʌ/ — lips slightly spread, a little more open than /i/, the tongue a little lower
+  'ɪ': { hold: P({ open: 14, up: 9, W: 58, smile: 2.5, tTop: -2, tW: 33 }) },
   'ʌ': { hold: P({ open: 24, up: 8, W: 54, smile: 0, tTop: -5, tW: 32 }) },
 }
 /** Where things touch in the front view, and the air: same time windows as the side view's contacts / flows. */
@@ -98,6 +100,7 @@ const FRONT_MARKS = {
   'æ': {},
   'i': {},
   's': { air: 'hiss' },
+  'ɪ': {},
   'ʌ': {},   // a narrow, fast stream from the middle of the teeth (no touch: the tip only comes close)
 }
 

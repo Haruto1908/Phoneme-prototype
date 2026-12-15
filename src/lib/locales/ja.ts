@@ -33,6 +33,7 @@ export const ja: Messages = {
   wbFind: 'ことばを 入れると おとが わかるよ',
   wbFindGo: 'おとを みる',
   wbNoWord: '「{word}」は まだ しらない ことばだよ。',
+  wbBlocked: 'ほかの ことばで やってみよう。',
   wbMissing: 'まだ カードが ない おと: {sounds}',
   wbTooLong: '「{word}」は おとが おおすぎて ブロックに 入りきらないよ。',
   addToWord: '{sound} を ことばづくりに ついか',

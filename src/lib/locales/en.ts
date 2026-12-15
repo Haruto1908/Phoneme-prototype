@@ -34,6 +34,8 @@ export const en = {
   wbFind: 'Type a word to see its sounds',
   wbFindGo: 'Show the sounds',
   wbNoWord: 'I don’t know “{word}” yet.',
+  // a typed word on the banned list (src/data/banned-words.txt): the word itself is not repeated
+  wbBlocked: 'Let’s try a different word.',
   wbMissing: 'Not on the chart yet: {sounds}',
   wbTooLong: '“{word}” has more sounds than the blocks can hold.',
   addToWord: 'Add {sound} to the Word Builder',

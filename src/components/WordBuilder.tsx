@@ -6,6 +6,7 @@ import { t, type Lang } from '../lib/i18n'
 import { asset } from '../lib/media'
 import { CARD_DRAG_TYPE, cardDrag } from '../lib/drag'
 import { findSounds, type WordSound } from '../lib/dictionary'
+import { isBanned } from '../lib/banned'
 import { BlocksIcon, MinusIcon, PlayIcon, PlusIcon, VolumeDownIcon, VolumeUpIcon } from './icons'
 import { SectionTitle } from './controls'
 
@@ -128,6 +129,11 @@ export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, vo
     e.preventDefault()
     const word = query.trim()
     if (!word) return
+    // the banned list comes first: such a word is never looked up, shown or said (and not repeated back)
+    if (isBanned(word)) {
+      setQuery('')
+      return setFound({ error: t('wbBlocked', lang) })
+    }
     const sounds = findSounds(word, manifest.sounds)
     if (!sounds) return setFound({ error: t('wbNoWord', lang, { word }) })
     if (sounds.length > MAX_BLOCKS) return setFound({ error: t('wbTooLong', lang, { word }) })

@@ -1,0 +1,61 @@
+# Banned words: words the app must never show, say or explain to a child.
+#
+# Used by:
+#   - scripts/make-words.mjs: none of these words is put in the Word Builder's dictionary (public/words.json).
+#   - src/lib/banned.ts: the app checks every word a user types (the reverse Word Builder today; the "type any word"
+#     AI helper later) against this list before it does anything with it.
+#
+# How to edit: one or more words per line, separated by spaces, lowercase. Lines starting with # are comments.
+# A word also blocks its simple forms (gun -> guns, gunned; kill -> killing, killer), so the plain word is enough.
+# After editing, run "node scripts/make-words.mjs" to rebuild the dictionary, then rebuild the app.
+#
+# Sources: the lists we reviewed by hand (Dec 7, Dec 11 and Dec 14, 2026, as each new sound unlocked words), and the third-party rude-word list "cuss"
+# (npm package cuss, MIT licence), limited to words in the common-word lists the dictionary is built from.
+
+## Sexual words and private body parts (reviewed by hand)
+aroused bra bras breast breasts buss cock cocks cumming dick dicks erect erotic escort harem harlot
+ho hump humped humping hustler lingerie lust lusty naked nipple nipples nude panties penthouse prick
+pricks screwed screwing sex sexual sexy stripper strippers sultry tampon thong virgin
+indecent
+
+## Swear words and rude words (reviewed by hand)
+bastard bloody crap cretin cuss cussed damn hell piss sucked sucks urinate urine
+idiocy
+
+## Drugs, alcohol and smoking (reviewed by hand)
+beer beers booze cigarette cigarettes cocktail drug drugged druggist druggists drugs drunk ecstasy
+gin opium stoned tequila vodka whiskey
+nicotine
+
+## Violence, weapons and crime (reviewed by hand)
+assassin assassinate bomb bombers bombing bombs corpse gun gunfire gunman gunned guns hijack
+hijacker hijacking hostage kill killed killer killers killing kills murder murderer murders rape
+sniper stab stabbed thug thugs
+guillotine illicit racketeer sadistic
+
+## Cults and the occult (reviewed by hand)
+cult cults occult satanic
+
+## Death, illness and body waste (reviewed by hand)
+cyst decease deceased excrete insanity senility
+
+## From the third-party rude-word list (cuss): slurs, swear words, sexual and drug words, and some milder words
+abortion abuse addict addicts anal anus ass asses asshole assholes babe balls banging barf bestial
+bestiality bitch bitches bitching bitchy blacks bondage boob boobs booby booty brothel bugger
+bullshit bung chink chinks chug chugs chunky clitoris cocaine cocky condom copulate crappy crotch
+damnation defecate demon devil dike dipstick dope drunken dumb dyke ejaculate ejaculated ejaculating
+ejaculation enema erection excrement fag fagging faggot fagot fart farted farting feces fetish
+flasher flatulence fondle foreskin fornicate fruitcake fuck fucked fucker fuckers fucking fucks
+gables geezer genital gob god goddamn goddamned gringo gringos guinea gyp gypped gypsies gypsy
+heroin herpes hillbillies hillbilly hobo hoes homicide homosexual hooker hookers horniest horny
+idiot illegals incest intercourse interracial jackass jeez jig jigger jiggers jigs kink kinky
+knockers libido liquor looser loser lynch marijuana masturbate masturbating molest molestation
+molester moron motherfucker muff mulatto narcotic nigger niggers niggle niggled niggles niggling nip
+nook nuke nymph oral orgasm orgies orgy paddy pansies pansy pee penetration penis penises pimp
+pimped pissed pisses pissing pistol playboy poop pooping porn pornography prostitute protestant
+pubic puke puss pussies pussy pussycat queer quickie racist radical radicals raped rapist rectum
+redneck rednecks redskin redskins retard retarded ribbed rimming screw scum semen sexed sexing
+sexually shit shits shitting shitty sissy slaughter slave slut sluts smack smut snatch sodomy sooty
+spank sperm spit spunk spunky stroking stupid suck sucker suicide syphilis tang teat terrorist
+testicle testicles tinker tinkers tit tits torture tramp transvestite trots turd uterus vagina
+vaginal vomit welfare wetback wetbacks whites whiz whore yank yanks

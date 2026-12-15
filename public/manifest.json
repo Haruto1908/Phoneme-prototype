@@ -280,6 +280,26 @@
       "humanPoster": "video/human_uh.jpg",
       "humanSpeech": [0.64, 0.83],
       "tongue": { "module": "th", "sound": "ʌ" }
+    },
+    {
+      "id": "ih",
+      "ipa": "ɪ",
+      "card": "ɪ",
+      "symbols": { "blast": "i", "alt1": "ɪ", "alt2": "ĭ" },
+      "exampleWord": "fish",
+      "cue": "fish",
+      "figure": "assets/figures/fish.jpg",
+      "color": "coral",
+      "audio": "audio/ih.mp3",
+      "audioWindow": [1.0, 2.0],
+      "articulation": "Lips a little spread, mouth a little open, tongue forward but lower and more relaxed than for \"ee\": a short \"ih\".",
+      "video": "video/avatar_ih.mp4",
+      "poster": "video/avatar_ih.jpg",
+      "speech": [1.37, 1.62],
+      "humanVideo": "video/human_ih.mp4",
+      "humanPoster": "video/human_ih.jpg",
+      "humanSpeech": [0.55, 0.74],
+      "tongue": { "module": "th", "sound": "ɪ" }
     }
   ],
   "words": [

@@ -5,7 +5,7 @@
  *
  *   import { createThSideview } from './th-sideview.js'
  *   const anim = createThSideview(document.querySelector('#stage'), {
- *     sound: 'θ',                               // 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i' | 's' | 'ʌ'
+ *     sound: 'θ',                               // 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i' | 's' | 'ʌ' | 'ɪ'
  *     audio: { 'θ': 'audio/θ.mp3', 'ð': 'audio/ð.mp3' },
  *     portrait: PORTRAIT_GIRL,                  // photo-real face with a soft cutaway window (or null for the flat diagram)
  *     onTime: (t) => {}, onEnd: () => {},
@@ -243,6 +243,15 @@ const HOLD_UH = [
   [113.1, 139.3], [109.3, 143.9], [106.0, 149.7], [103.2, 155.8], [100.9, 161.7], [100.2, 166.6], [101.2, 174.6],
   [108.7, 176.4], [118.8, 170.7], [128.0, 166.5], [135.5, 159.9], [141.0, 154.2], [143.4, 150.0], [144.2, 148.1],
 ]
+// /ɪ/ (short i, as in fish): jaw +2° — a little more open than /i/. The lax partner of /i/: the tip rests behind the
+// lower incisors and the front of the tongue is raised and forward, but LOWER and a little further back than for /i/
+// (40 % of the way from /i/ toward the neutral /ʌ/ tongue), so the channel under the roof is wider and the lips only
+// slightly spread.
+const HOLD_IH = [
+  [145.6, 144.6], [144.0, 141.9], [141.4, 138.9], [138.0, 136.1], [133.5, 133.6], [128.3, 131.6], [123.0, 131.2],
+  [117.8, 132.9], [113.3, 136.4], [109.4, 141.2], [105.8, 147.2], [102.9, 153.7], [101.0, 160.2], [101.4, 169.4],
+  [107.7, 172.9], [117.7, 168.2], [127.1, 162.6], [135.2, 155.8], [141.0, 150.8], [144.1, 147.8], [145.5, 146.2],
+]
 const TONGUE_FRONT_IDX = new Set([0, 1, 2, 3, 18, 19, 20])  // blade/tip: lag a little, so the teeth part before the tip moves
 const TONGUE_HI_RANGE = [1, 8]                                // moist highlight runs along the blade and dorsum between these points
 const TONGUE_HI_INSET = 1.4
@@ -464,6 +473,22 @@ export const SOUNDS = {
     steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Teeth together', 'Teeth close together. The tongue TIP comes up near the bump behind the top teeth — but doesn’t touch.'], ['Sss', 'Blow! The air hisses through the tiny gap, like a snake. No voice.'], ['Back', 'Tongue relaxes.']],
     stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['はを あわせる', 'はを ちかづけて、したの「さき」を うえの はの うらの でっぱりに ちかづける（さわらない）。'], ['「スー」', 'いきを ふく！ ちいさな すきまから、ヘビみたいに「スー」。こえは ださない。（「す」の「ウ」は いらない）'], ['もどす', 'したを らくに する。']],
   },
+  // /ɪ/ (short i, as in fish): a short, relaxed "ih" — like /i/ but the jaw a little lower, the lips only slightly spread,
+  // and the front of the tongue lower and less forward (not close to the roof). Audio middle_3s/ɪ.mp3 (audio/ɪ.mp3 at
+  // 2x speed, −35 dB): audible 1.37–1.62 s.
+  'ɪ': {
+    voiced: true, word: 'fish', kind: 'hold', oval: CAVITY_OVAL, front: { cx: 154.5, cy: 140.2, rx: 6.8, ry: 3.3 },
+    hint: 'Lips a little spread, mouth a little open, the tongue high-ish and forward but relaxed: a short “ih”.',
+    hintJa: 'くちを すこし よこに ひいて すこし あける。したは まえに、でも「イー」より ひくく らくに。みじかく「イ」。',
+    keys: [[1.02, 'rest'], [1.30, 'hold'], [1.70, 'hold'], [2.12, 'rest']],
+    poses: { hold: { pts: HOLD_IH, jaw: 2, p: 1 } },
+    timing: { soundOn: 1.37, soundOff: 1.62, end: 2.7 },
+    stepTimes: [1.02, 1.37, 1.70],
+    // the voice passes through a wider channel than /i/'s, between the lowered front of the tongue and the roof
+    flows: [{ d: 'M 117 130.4 C 123 128.6, 130 129, 136 131.6 C 141 133.8, 145 137, 149.2 139.2 C 152.4 140.4, 156 140.4, 161 140.2 C 166 140.1, 171 139.8, 177 139.4', n: 5, speed: 1.2 }],
+    steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Ready to say “ih”', 'Lips a little spread, mouth a little open. The tongue tip stays behind the bottom teeth.'], ['Ih', 'Voice on — a short “ih”, like “fish” or “sit”. The tongue is lower and more relaxed than for “ee”.'], ['Back', 'Mouth relaxes.']],
+    stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['すこし ひらく', 'くちびるを すこし よこに ひいて、すこし あける。したの さきは したの はの うら。'], ['「イ」', 'こえを だして、みじかく「イ」。「フィッシュ」の イ。（「イー」より したは ひくく、らくに）'], ['もどす', 'くちを らくに する。']],
+  },
   // /ʌ/ ("uh" as in duck): a short, relaxed "uh" — the jaw drops a little (less than /æ/), lips relaxed, the tongue
   // resting low in the middle of the mouth. Audio middle_3s/ʌ.mp3 (audio/ʌ.mp3 at 2x speed, −35 dB): audible 1.39–1.61 s.
   'ʌ': {
@@ -608,7 +633,7 @@ function el(name, attrs = {}, parent) {
 /**
  * @param {HTMLElement} container
  * @param {object} [options]
- * @param {'θ'|'ð'|'ɹ'|'k'|'æ'|'t'|'l'|'d'|'n'|'g'|'i'|'s'|'ʌ'} [options.sound]
+ * @param {'θ'|'ð'|'ɹ'|'k'|'æ'|'t'|'l'|'d'|'n'|'g'|'i'|'s'|'ʌ'|'ɪ'} [options.sound]
  * @param {Record<string,string>} [options.audio]   sound → audio URL (3 s clips)
  * @param {HTMLAudioElement} [options.audioElement] element to play through (pass one unlocked by a tap on iOS)
  * @param {number} [options.rate] playback speed, 1 = normal (0.25 / 0.5 / 0.75 slow it down); change it with setRate()

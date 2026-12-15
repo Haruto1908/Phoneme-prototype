@@ -84,6 +84,7 @@ const ARTICULATION: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
     i: 'にっこり わらって 歯を ちかづけ、したを 高く前に あげて「イー」。',
     s: '歯を あわせて、したの先を 上の歯の うらに ちかづけて（つけない）、ヘビみたいに「スー」。声は出さない。',
     uh: 'くちを すこし あけて らくに、したは ひくく まんなかに。みじかく「ア」（「アップル」の ア より くちは ちいさく）。',
+    ih: 'くちびるを すこし よこに ひいて すこし あける。したは まえに、でも「イー」より ひくく らくに。みじかく「イ」。',
   },
   ko: {
     th_voiceless: '혀끝을 이 사이에 살짝 물고, 혀 둘레로 바람을 불어. 목소리는 안 내.',
@@ -99,6 +100,7 @@ const ARTICULATION: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
     i: '활짝 웃으면서 이를 가깝게 하고, 혀를 높이 앞으로 올려서 "이-".',
     s: '이를 거의 붙이고, 혀끝을 윗니 뒤 잇몸 가까이 (닿지 않게) 대고 뱀처럼 "스-". 목소리는 내지 않아요.',
     uh: '입을 조금만 벌리고 힘을 빼고, 혀는 입 가운데에 낮게 두고 짧게 "어".',
+    ih: '입술을 살짝 옆으로 당기고 입을 조금 벌려. 혀는 앞쪽에 두지만 "이-"보다 낮고 편하게. 짧게 "이".',
   },
   'es-MX': {
     th_voiceless: 'Pon la puntita de la lengua entre los dientes y sopla el aire alrededor. Sin voz.',
@@ -114,6 +116,7 @@ const ARTICULATION: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
     i: 'Sonríe con los dientes casi juntos y la lengua alta y hacia adelante: "iii".',
     s: 'Dientes casi juntos y la punta de la lengua cerca (sin tocar) del borde detrás de los dientes de arriba: sopla como una serpiente, "sss". Sin voz.',
     uh: 'Boca un poco abierta y relajada, la lengua baja en el centro: una "a" corta y suave, como en "duck".',
+    ih: 'Labios un poco estirados y la boca un poco abierta; la lengua adelante, pero más baja y relajada que en "iii": una "i" corta, como en "fish".',
   },
 }
 

@@ -37,6 +37,7 @@ export const esMX: Messages = {
   wbFind: 'Escribe una palabra para ver sus sonidos',
   wbFindGo: 'Ver los sonidos',
   wbNoWord: 'Todavía no conozco “{word}”.',
+  wbBlocked: 'Probemos con otra palabra.',
   wbMissing: 'Aún no están en la tabla: {sounds}',
   wbTooLong: '“{word}” tiene más sonidos de los que caben en los bloques.',
   addToWord: 'Agregar {sound} a Arma palabras',

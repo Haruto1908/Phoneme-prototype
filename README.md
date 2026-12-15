@@ -292,6 +292,12 @@ it. The words are in `public/words.json` (CMU Pronouncing Dictionary, common wor
 the sounds' `ipa` in `src/lib/dictionary.ts`, so new sounds unlock new words by themselves. To change which words are in
 it, edit and run `scripts/make-words.mjs`.
 
+**Banned words.** `src/data/banned-words.txt` lists the words the app must never show, say or explain to a child
+(grouped by topic, editable by hand). `scripts/make-words.mjs` keeps them and their simple forms (guns, killing) out of
+`words.json`, and `src/lib/banned.ts` checks every typed word against it first; a banned word gets "Let’s try a
+different word." and is never repeated back. Both use the same matching rule (`src/lib/banned-match.js`). The future
+"type any word" AI helper should call `isBanned` before sending a request. Review the new words each time a sound is added.
+
 **Reverse Word Builder.** For a teacher: type a word under the blocks ("cat") and the app shows the sounds that make it
 (/k/ /æ/ /t/) and puts them in the blocks, ready to Play. A sound the chart has no card for yet is shown dashed and
 leaves its block empty. Words that share their sounds with another word (sun / son) or can be said two ways (read) come

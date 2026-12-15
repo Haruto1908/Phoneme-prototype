@@ -36,6 +36,7 @@ export const ko: Messages = {
   wbFind: '단어를 입력하면 소리를 보여 줘',
   wbFindGo: '소리 보기',
   wbNoWord: '“{word}”는 아직 모르는 단어야.',
+  wbBlocked: '다른 단어로 해 보자.',
   wbMissing: '아직 카드가 없는 소리: {sounds}',
   wbTooLong: '“{word}”는 소리가 너무 많아서 블록에 다 안 들어가.',
   addToWord: '{sound} 단어 만들기에 추가',
