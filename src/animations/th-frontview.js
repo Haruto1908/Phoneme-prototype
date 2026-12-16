@@ -84,6 +84,8 @@ export const FRONT_POSES = {
   // /ɪ/: between /i/ and /ʌ/ — lips slightly spread, a little more open than /i/, the tongue a little lower
   'ɪ': { hold: P({ open: 14, up: 9, W: 58, smile: 2.5, tTop: -2, tW: 33 }) },
   'ʌ': { hold: P({ open: 24, up: 8, W: 54, smile: 0, tTop: -5, tW: 32 }) },
+  // /p/: lips pressed together (a little narrower, no smile), then they part a little for the puff
+  'p': { hold: P({ open: 0, up: 0, W: 47, smile: 0 }), rel: P({ open: 9, up: 4, W: 50, smile: 1, tTop: 4 }) },
 }
 /** Where things touch in the front view, and the air: same time windows as the side view's contacts / flows. */
 const FRONT_MARKS = {
@@ -101,6 +103,7 @@ const FRONT_MARKS = {
   'i': {},
   's': { air: 'hiss' },
   'ɪ': {},
+  'p': { touch: [[CX - 11, CY + 1], [CX + 11, CY + 1]], air: 'puff' },   // the lips touch, then a small puff
   'ʌ': {},   // a narrow, fast stream from the middle of the teeth (no touch: the tip only comes close)
 }
 

@@ -269,3 +269,19 @@ export function BuzzBadge({ className }: IconProps) {
     </svg>
   )
 }
+
+export function SearchIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 32 32" className={className ?? 'h-6 w-6'} {...stroke} aria-hidden="true">
+      <circle cx="14" cy="14" r="8" />
+      <path d="M20 20l6 6" />
+    </svg>
+  )
+}
+export function ArrowRightIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 32 32" className={className ?? 'h-6 w-6'} {...stroke} aria-hidden="true">
+      <path d="M7 16h17M18 9l7 7-7 7" />
+    </svg>
+  )
+}

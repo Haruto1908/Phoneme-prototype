@@ -5,7 +5,7 @@
  *
  *   import { createThSideview } from './th-sideview.js'
  *   const anim = createThSideview(document.querySelector('#stage'), {
- *     sound: 'θ',                               // 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i' | 's' | 'ʌ' | 'ɪ'
+ *     sound: 'θ',                               // 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i' | 's' | 'ʌ' | 'ɪ' | 'p'
  *     audio: { 'θ': 'audio/θ.mp3', 'ð': 'audio/ð.mp3' },
  *     portrait: PORTRAIT_GIRL,                  // photo-real face with a soft cutaway window (or null for the flat diagram)
  *     onTime: (t) => {}, onEnd: () => {},
@@ -305,6 +305,8 @@ const thSound = (voiced) => ({
 })
 // stops relax half-way after the burst
 const K_REL = { pts: mixPts(HOLD_K, TONGUE_REST, 0.55), jaw: 2.5 * 0.45 - JAW_CLOSE * 0.55, p: 0.45 }
+// where the lips meet in the diagram (mm): the glow for /p/
+const P_LIPS = [160.0, 138.3]
 const T_REL = { pts: mixPts(HOLD_T, TONGUE_REST, 0.55), jaw: 1 * 0.45 - JAW_CLOSE * 0.55, p: 0.45 }
 export const SOUNDS = {
   'θ': thSound(false),
@@ -488,6 +490,23 @@ export const SOUNDS = {
     flows: [{ d: 'M 117 130.4 C 123 128.6, 130 129, 136 131.6 C 141 133.8, 145 137, 149.2 139.2 C 152.4 140.4, 156 140.4, 161 140.2 C 166 140.1, 171 139.8, 177 139.4', n: 5, speed: 1.2 }],
     steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Ready to say “ih”', 'Lips a little spread, mouth a little open. The tongue tip stays behind the bottom teeth.'], ['Ih', 'Voice on — a short “ih”, like “fish” or “sit”. The tongue is lower and more relaxed than for “ee”.'], ['Back', 'Mouth relaxes.']],
     stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['すこし ひらく', 'くちびるを すこし よこに ひいて、すこし あける。したの さきは したの はの うら。'], ['「イ」', 'こえを だして、みじかく「イ」。「フィッシュ」の イ。（「イー」より したは ひくく、らくに）'], ['もどす', 'くちを らくに する。']],
+  },
+  // /p/ (as in pig): the lips press together (the tongue just rests — /p/ is made with the LIPS, not the tongue), air
+  // builds up behind them, then they pop open in a small voiceless puff. Audio middle_3s/p.mp3 (audio/p.mp3 sped up
+  // 1.5x, the whole "puh": the burst at 1.34, then a short "uh", −35 dB): audible 1.34–1.66 s.
+  'p': {
+    voiced: false, word: 'pig', kind: 'stop', oval: CAVITY_OVAL, front: { cx: 154.5, cy: 139.7, rx: 6.5, ry: 2.6 },
+    hint: 'Press the lips together, then pop them open — a little puff of air.',
+    hintJa: 'くちびるを とじて、パッと ひらく。いきが ポンと でる。',
+    keys: [[0.90, 'rest'], [1.12, 'hold'], [1.34, 'hold'], [1.45, 'rel'], [1.76, 'rel'], [2.16, 'rest']],
+    // hold: lips pressed (the jaw a touch more closed than at rest); rel: the lips part a little, tongue still relaxed
+    poses: { hold: { pts: TONGUE_REST, jaw: -JAW_CLOSE - 0.3, p: 0 }, rel: { pts: mixPts(TONGUE_REST, HOLD_UH, 0.25), jaw: 0.8, p: 0.3 } },
+    timing: { soundOn: 1.34, soundOff: 1.66, release: 1.34, end: 2.7 },
+    stepTimes: [0.90, 1.34, 1.70],
+    contacts: [{ at: [P_LIPS[0], P_LIPS[1]], from: 1.10, to: 1.36 }],
+    flows: [{ d: 'M 150.5 139.8 C 154 140, 158 139.9, 162 139.6 C 166.5 139.2, 171.5 138.8, 177 138.4', n: 5, speed: 2.4, from: 1.34, to: 1.60 }],
+    steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Lips together', 'Press your lips together. Air builds up behind them.'], ['Pop!', 'The lips pop open — a little puff of air. No voice.'], ['Back', 'Mouth relaxes.']],
+    stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['くちびるを とじる', 'くちびるを ぎゅっと とじて、いきを ためる。'], ['パッ！', 'くちびるを パッと ひらいて、いきを ポンと だす。こえは ださない。（「プ」の ウは いわない）'], ['もどす', 'くちを らくに する。']],
   },
   // /ʌ/ ("uh" as in duck): a short, relaxed "uh" — the jaw drops a little (less than /æ/), lips relaxed, the tongue
   // resting low in the middle of the mouth. Audio middle_3s/ʌ.mp3 (audio/ʌ.mp3 at 2x speed, −35 dB): audible 1.39–1.61 s.

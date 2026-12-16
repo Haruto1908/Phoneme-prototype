@@ -153,6 +153,11 @@ export default function App({ user, lang, onLang, theme, onTheme, onLogout, onCh
       addToWord(id) // a block is waiting for this tap
       return
     }
+    openSound(id)
+  }
+
+  /** Open one sound: the practice pop-up when Practice is on, else the side panel. Also used by the reverse Word Builder's sound chips. */
+  function openSound(id: string) {
     const item = itemFor(manifest, id, lang, presenter)
     if (!item) return
     if (practice) {
@@ -272,6 +277,7 @@ export default function App({ user, lang, onLang, theme, onTheme, onLogout, onCh
               volume={volume}
               onVolume={(delta) => setSettings((s) => ({ ...s, volume: Math.min(1, Math.max(0, +(s.volume + delta).toFixed(2))) }))}
               onPlay={onBuildPlay}
+              onOpenSound={openSound}
             />
           </div>
         </div>

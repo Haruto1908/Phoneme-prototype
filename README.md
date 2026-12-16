@@ -270,7 +270,7 @@ row and its assets; no component changes.
   "symbols": { "blast": "th", "alt1": "θ", "alt2": "th" },   // one per symbol system
   "exampleWord": "think",
   "cue": "thumb",                 // picture-cue name; rendered as a placeholder for now
-  "color": "mint",                // mint | teal | coral | lavender | sun | sky | peach
+  "color": "mint",                // mint | teal | coral | lavender | sun | sky | peach | rose | lime | plum
   "audio": "audio/th_voiceless.mp3",
   "audioWindow": [1.0, 2.0],      // the part of the 3 s clip to play
   "articulation": "Tongue tip between the teeth, air only, no voice.",
@@ -300,7 +300,8 @@ different word." and is never repeated back. Both use the same matching rule (`s
 
 **Reverse Word Builder.** For a teacher: type a word under the blocks ("cat") and the app shows the sounds that make it
 (/k/ /æ/ /t/) and puts them in the blocks, ready to Play. A sound the chart has no card for yet is shown dashed and
-leaves its block empty. Words that share their sounds with another word (sun / son) or can be said two ways (read) come
+leaves its block empty. Each sound that is on the chart is a button: tap it to open that sound and practise it
+(the pop-up when Practice is on, else the side panel). Words that share their sounds with another word (sun / son) or can be said two ways (read) come
 from `public/words-also.json`, written by the same script.
 
 ## Placeholders

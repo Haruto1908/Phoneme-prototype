@@ -7,7 +7,7 @@ import { asset } from '../lib/media'
 import { CARD_DRAG_TYPE, cardDrag } from '../lib/drag'
 import { findSounds, type WordSound } from '../lib/dictionary'
 import { isBanned } from '../lib/banned'
-import { BlocksIcon, MinusIcon, PlayIcon, PlusIcon, VolumeDownIcon, VolumeUpIcon } from './icons'
+import { ArrowRightIcon, BlocksIcon, CloseIcon, MinusIcon, PlayIcon, PlusIcon, SearchIcon, VolumeDownIcon, VolumeUpIcon } from './icons'
 import { SectionTitle } from './controls'
 
 export const MIN_BLOCKS = 1
@@ -28,13 +28,15 @@ interface WordBuilderProps {
   onVolume: (delta: number) => void
   /** Play the filled blocks in order (close-ups back to back, in the pop-up). Called from the tap itself. */
   onPlay: () => void
+  /** Open one sound to practise it (the reverse Word Builder's sound chips). */
+  onOpenSound: (id: string) => void
 }
 
 /**
  * Composition 4: a row of blocks the child fills with sounds (a card's "+", a drag, or tap a block and then a card),
  * with volume down / up and play at the top right.
  */
-export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, volume, onVolume, onPlay }: WordBuilderProps) {
+export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, volume, onVolume, onPlay, onOpenSound }: WordBuilderProps) {
   const [over, setOver] = useState<number | null>(null)
   /** Reverse Word Builder: the typed word, and what it turned into (its sounds, or why not). */
   const [query, setQuery] = useState('')
@@ -242,7 +244,12 @@ export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, vo
       </div>
 
       {/* Reverse Word Builder (for a teacher): type a word, see the sounds that make it */}
-      <form onSubmit={onFind} className="flex items-center gap-2">
+      <form
+        onSubmit={onFind}
+        role="search"
+        className="group flex items-center gap-1 rounded-full bg-sunk p-1 pl-3.5 ring-1 ring-line transition-shadow focus-within:ring-2 focus-within:ring-accent/60"
+      >
+        <SearchIcon className="h-5 w-5 shrink-0 text-muted transition-colors group-focus-within:text-ink" />
         <input
           type="text"
           value={query}
@@ -256,14 +263,31 @@ export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, vo
           autoCapitalize="none"
           spellCheck={false}
           maxLength={24}
-          className="min-w-0 flex-1 rounded-full bg-sunk px-4 py-2 text-sm font-semibold text-ink ring-1 ring-line placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink/40"
+          enterKeyHint="search"
+          className="min-w-0 flex-1 truncate bg-transparent px-1.5 py-2 text-base font-semibold text-ink placeholder:font-medium placeholder:text-muted focus:outline-none"
         />
+        {query && (
+          <button
+            type="button"
+            aria-label={t('wbClear', lang)}
+            title={t('wbClear', lang)}
+            onClick={() => {
+              setQuery('')
+              setFound(null)
+            }}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-ink/10 hover:text-ink"
+          >
+            <CloseIcon className="h-4 w-4" />
+          </button>
+        )}
         <button
           type="submit"
           disabled={!query.trim()}
-          className="shrink-0 rounded-full bg-panel-strong px-3.5 py-2 text-sm font-bold text-ink shadow-raise ring-1 ring-line transition-[transform,box-shadow] hover:-translate-y-px active:translate-y-[2px] active:shadow-none disabled:opacity-35 disabled:hover:translate-y-0"
+          aria-label={t('wbFindGo', lang)}
+          className="flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-3 text-sm font-bold text-on-accent shadow-raise transition-[transform,background-color,box-shadow] hover:-translate-y-px hover:bg-accent-hover active:translate-y-[1px] active:shadow-none disabled:bg-ink/10 disabled:text-ink/40 disabled:shadow-none disabled:hover:translate-y-0 sm:px-4"
         >
-          {t('wbFindGo', lang)}
+          <span className="hidden sm:inline">{t('wbFindGo', lang)}</span>
+          <ArrowRightIcon className="h-5 w-5" />
         </button>
       </form>
       {found && (
@@ -278,16 +302,27 @@ export function WordBuilder({ manifest, lang, slots, onSlots, armed, onArmed, vo
                 {found.sounds.map((x, i) => {
                   const card = x.id ? soundById.get(x.id) : undefined
                   const c = card ? palette[card.color] : null
-                  return (
-                    <span
+                  // a sound on the chart is a button: tap it to practise that sound
+                  return card && c ? (
+                    <button
                       key={i}
-                      className={`font-ipa rounded-xl px-2.5 py-1 text-base font-bold leading-none ${c ? `${c.bg} ${c.ink}` : 'border-2 border-dashed border-ink/25 text-ink/45'}`}
+                      type="button"
+                      onClick={() => onOpenSound(card.id)}
+                      aria-label={t('wbPracticeSound', lang, { sound: cardLabel(card) })}
+                      title={t('wbPracticeSound', lang, { sound: cardLabel(card) })}
+                      className={`font-ipa rounded-xl px-2.5 py-1 text-base font-bold leading-none shadow-[0_3px_0_0_var(--edge)] ring-1 ring-white/50 transition-transform hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none dark:ring-white/10 ${c.bg} ${c.ink}`}
+                      style={{ ['--edge' as string]: c.edgeVar }}
                     >
-                      {card ? cardLabel(card) : x.ipa}
+                      {cardLabel(card)}
+                    </button>
+                  ) : (
+                    <span key={i} className="font-ipa rounded-xl border-2 border-dashed border-ink/25 px-2.5 py-1 text-base font-bold leading-none text-ink/45">
+                      {x.ipa}
                     </span>
                   )
                 })}
               </div>
+              {found.sounds.some((x) => x.id) && <p className="text-xs font-semibold text-muted">{t('wbTapChip', lang)}</p>}
               {missing.length > 0 && <p className="text-xs font-semibold text-muted">{t('wbMissing', lang, { sounds: missing.join(' ') })}</p>}
             </>
           )}
