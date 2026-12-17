@@ -5,7 +5,7 @@
  *
  *   import { createThSideview } from './th-sideview.js'
  *   const anim = createThSideview(document.querySelector('#stage'), {
- *     sound: 'θ',                               // 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i' | 's' | 'ʌ' | 'ɪ' | 'p'
+ *     sound: 'θ',                               // 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i' | 's' | 'ʌ' | 'ɪ' | 'p' | 'ɛ'
  *     audio: { 'θ': 'audio/θ.mp3', 'ð': 'audio/ð.mp3' },
  *     portrait: PORTRAIT_GIRL,                  // photo-real face with a soft cutaway window (or null for the flat diagram)
  *     onTime: (t) => {}, onEnd: () => {},
@@ -38,7 +38,7 @@ export const PORTRAIT_GIRL = {
   /** viewBox shown (image px) — head and neck, nothing else */
   view: [250, 150, 614, 700],
   /** where the "buzz" marks go for /ð/ (image px, on the throat) */
-  buzzAt: [515, 750],
+  buzzAt: [518, 726],
   /**
    * Moving lower lip + chin ("puppet jaw"): the photo is cut along the lip line and the lower piece rotates
    * about the jaw joint together with the diagram's jaw, so the mouth really opens. All values are image px.
@@ -491,6 +491,20 @@ export const SOUNDS = {
     steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Ready to say “ih”', 'Lips a little spread, mouth a little open. The tongue tip stays behind the bottom teeth.'], ['Ih', 'Voice on — a short “ih”, like “fish” or “sit”. The tongue is lower and more relaxed than for “ee”.'], ['Back', 'Mouth relaxes.']],
     stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['すこし ひらく', 'くちびるを すこし よこに ひいて、すこし あける。したの さきは したの はの うら。'], ['「イ」', 'こえを だして、みじかく「イ」。「フィッシュ」の イ。（「イー」より したは ひくく、らくに）'], ['もどす', 'くちを らくに する。']],
   },
+  // /ɛ/ (short e, as in egg): between /ɪ/ and /æ/ — lips a little spread, the jaw a little lower than /ɪ/, the tongue
+  // forward and mid-low. Audio middle_3s/ɛ.mp3 (audio/ɛ.mp3 at its original speed, −35 dB): audible 1.25–1.75 s.
+  'ɛ': {
+    voiced: true, word: 'egg', kind: 'hold', oval: CAVITY_OVAL, front: { cx: 154.5, cy: 140.6, rx: 6.6, ry: 3.6 },
+    hint: 'Mouth half open, lips a little spread, tongue forward and a bit low: a short “eh”.',
+    hintJa: 'くちを はんぶん あけて、くちびるを すこし よこに。したは まえで すこし ひくく。みじかく「エ」。',
+    keys: [[0.92, 'rest'], [1.20, 'hold'], [1.78, 'hold'], [2.10, 'rest']],
+    poses: { hold: { pts: mixPts(HOLD_IH, HOLD_AE, 0.5), jaw: 3.6, p: 1 } },
+    timing: { soundOn: 1.25, soundOff: 1.75, end: 2.7 },
+    stepTimes: [0.92, 1.25, 1.78],
+    flows: [{ d: 'M 117 131.4 C 123 129.8, 130 130.4, 136 133 C 141 135.4, 145 138.4, 149.2 140.4 C 152.4 141.6, 156 141.4, 161 141.2 C 166 141.1, 171 140.8, 177 140.4', n: 5, speed: 1.2 }],
+    steps: [['Ready', 'Mouth relaxed, tongue inside.'], ['Half open', 'The jaw drops a little — more than for “ih”, less than for “a” in apple. Lips a little spread. The tongue tip rests behind the bottom teeth.'], ['Eh', 'Voice on — a short “eh”, like “egg” or “bed”.'], ['Back', 'Mouth closes.']],
+    stepsJa: [['じゅんび', 'くちを らくに して、したは なかに。'], ['はんぶん あける', 'あごを すこし さげる（「イ」より ひろく、「アップル」の ア より せまく）。くちびるは すこし よこに。したの さきは したの はの うら。'], ['「エ」', 'こえを だして、みじかく「エ」。「エッグ」の エ。'], ['もどす', 'くちを とじる。']],
+  },
   // /p/ (as in pig): the lips press together (the tongue just rests — /p/ is made with the LIPS, not the tongue), air
   // builds up behind them, then they pop open in a small voiceless puff. Audio middle_3s/p.mp3 (audio/p.mp3 sped up
   // 1.5x, the whole "puh": the burst at 1.34, then a short "uh", −35 dB): audible 1.34–1.66 s.
@@ -934,15 +948,36 @@ export function createThSideview(container, options = {}) {
 
   // overlays (not masked): buzz marks on the throat and air puffs at the lips
   const over = el('g', {}, svg)
-  const buzz = el('g', { fill: 'none', stroke: theme.accent, 'stroke-linecap': 'round', opacity: 0 }, over)
   const air = el('g', { fill: theme.accent, opacity: 0 }, over)
   const AIR_R = [1.1, 0.9, 0.7]
   const airDots = AIR_R.map(() => el('circle', {}, air))
+  // The voice box: for a voiced sound it glows and sends rings of waves out on both sides of the throat for the
+  // whole voiced part (Bruce, call 8 Dec: "more pronounced at the throat"); for a voiceless sound, while the air
+  // moves, it shows as a quiet grey ring with a flat line — the throat is still, only air comes out.
   const buzzAt = portrait && portrait.buzzAt ? portrait.buzzAt : toImg(131, 207)
-  ;[7, 11, 15].forEach((r, k) => {
-    const x0 = buzzAt[0] + (5 + 4 * k) * unit, y0 = buzzAt[1]
-    el('path', { d: `M ${f(x0)} ${f(y0 - r * unit * 0.85)} A ${f(r * unit)} ${f(r * unit)} 0 0 1 ${f(x0)} ${f(y0 + r * unit * 0.85)}`, 'stroke-width': f(0.9 * unit) }, buzz)
-  })
+  const buzz = el('g', { opacity: 0 }, over)
+  const BUZZ_WAVES = 4
+  el('circle', { cx: f(buzzAt[0]), cy: f(buzzAt[1]), r: f(11 * unit), fill: theme.accent, opacity: 0.3 }, buzz)
+  const buzzCore = el('circle', { cx: f(buzzAt[0]), cy: f(buzzAt[1]), r: f(3.6 * unit), fill: theme.accent, stroke: '#ffffff', 'stroke-width': f(0.8 * unit) }, buzz)
+  const buzzWaves = Array.from({ length: BUZZ_WAVES }, () => [-1, 1].map(() => el('path', { fill: 'none', stroke: theme.accent, 'stroke-linecap': 'round' }, buzz)))
+  const quiet = el('g', { opacity: 0 }, over)
+  el('circle', { cx: f(buzzAt[0]), cy: f(buzzAt[1]), r: f(4.2 * unit), fill: '#ffffff', 'fill-opacity': 0.75, stroke: '#8a97a6', 'stroke-width': f(0.8 * unit), 'stroke-dasharray': f(1.6 * unit) + ' ' + f(1.2 * unit) }, quiet)
+  el('path', { d: `M ${f(buzzAt[0] - 2.4 * unit)} ${f(buzzAt[1])} H ${f(buzzAt[0] + 2.4 * unit)}`, stroke: '#8a97a6', 'stroke-width': f(0.9 * unit), 'stroke-linecap': 'round' }, quiet)
+  function renderBuzz(t, on) {
+    buzz.setAttribute('opacity', on ? '1' : '0')
+    if (!on) return
+    buzzCore.setAttribute('r', f((3.6 + 0.9 * Math.abs(Math.sin(t * 40))) * unit))
+    buzzWaves.forEach((pair, k) => {
+      const u = (t * 2.4 + k / BUZZ_WAVES) % 1           // each ring travels outward, then starts again
+      const r = (6 + 24 * u) * unit, h = r * 0.8
+      pair.forEach((p, side) => {
+        const x = buzzAt[0] + (side ? 1 : -1) * r * 0.35
+        p.setAttribute('d', `M ${f(x)} ${f(buzzAt[1] - h)} A ${f(r)} ${f(r)} 0 0 ${side} ${f(x)} ${f(buzzAt[1] + h)}`)
+        p.setAttribute('stroke-width', f((2.4 - 1.2 * u) * unit))
+        p.setAttribute('opacity', f(Math.min(1, (1 - u) * 1.4)))
+      })
+    })
+  }
   const lipsAt = toImg(portrait ? 164 : 164, 139)
   airDots.forEach((c) => c.setAttribute('r', f(c.getAttribute('r') * unit)))
 
@@ -1033,7 +1068,8 @@ export function createThSideview(container, options = {}) {
     const voiced = cfg().voiced
     glottis.setAttribute('d', voiced ? D11_DH : D11_TH)
     glottis.setAttribute('transform', voiced && sounding && Math.floor(t * 24) % 2 ? 'matrix(1 0 0 -1 0 409.4)' : '')
-    buzz.setAttribute('opacity', voiced && sounding ? String(0.55 + 0.45 * Math.abs(Math.sin(t * 22))) : '0')
+    renderBuzz(t, voiced && sounding)
+    quiet.setAttribute('opacity', !voiced && sounding ? '1' : '0')
     renderMarks(t)
     // simple puffs at the lips for sounds without a drawn air stream (the voiced /ɹ/ and /æ/)
     const airOn = sounding && !cfg().flows

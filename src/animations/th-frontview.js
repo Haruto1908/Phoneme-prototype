@@ -84,6 +84,8 @@ export const FRONT_POSES = {
   // /ɪ/: between /i/ and /ʌ/ — lips slightly spread, a little more open than /i/, the tongue a little lower
   'ɪ': { hold: P({ open: 14, up: 9, W: 58, smile: 2.5, tTop: -2, tW: 33 }) },
   'ʌ': { hold: P({ open: 24, up: 8, W: 54, smile: 0, tTop: -5, tW: 32 }) },
+  // /ɛ/: between /ɪ/ and /æ/ — lips a little spread, mouth half open, the tongue forward and a little low
+  'ɛ': { hold: P({ open: 20, up: 10, W: 60, smile: 2, tTop: -6, tW: 34 }) },
   // /p/: lips pressed together (a little narrower, no smile), then they part a little for the puff
   'p': { hold: P({ open: 0, up: 0, W: 47, smile: 0 }), rel: P({ open: 9, up: 4, W: 50, smile: 1, tTop: 4 }) },
 }
@@ -103,6 +105,7 @@ const FRONT_MARKS = {
   'i': {},
   's': { air: 'hiss' },
   'ɪ': {},
+  'ɛ': {},
   'p': { touch: [[CX - 11, CY + 1], [CX + 11, CY + 1]], air: 'puff' },   // the lips touch, then a small puff
   'ʌ': {},   // a narrow, fast stream from the middle of the teeth (no touch: the tip only comes close)
 }
@@ -229,9 +232,22 @@ export function createThFrontview(container, options = {}) {
   const gapRing = el('circle', { r: 3.4, fill: 'none', stroke: '#ffffff', 'stroke-width': 1.1, 'stroke-dasharray': '2 1.6', opacity: 0 }, marks)
   const airDots = Array.from({ length: 12 }, () => el('ellipse', { rx: 3, ry: 2, fill: C.air, stroke: C.airLine, 'stroke-width': 0.8, opacity: 0 }, marks))
   const rings = [0, 1, 2].map(() => el('ellipse', { fill: 'none', stroke: C.airLine, 'stroke-width': 1.6, opacity: 0 }, marks))
-  const buzz = el('g', { fill: 'none', stroke: C.buzz, 'stroke-width': 2.4, 'stroke-linecap': 'round', opacity: 0 }, marks)
-  // voice "buzz" arcs beside the mouth (the throat is outside this mouth-focused frame)
-  ;[-1, 1].forEach((s) => [8, 13, 18].forEach((r) => el('path', { d: `M ${200 + s * (66 + r)} ${200 - r * 0.75} A ${r} ${r} 0 0 ${s > 0 ? 1 : 0} ${200 + s * (66 + r)} ${200 + r * 0.75}` }, buzz)))
+  const buzz = el('g', { fill: 'none', stroke: C.buzz, 'stroke-linecap': 'round', opacity: 0 }, marks)
+  // voice "buzz": waves travel out from both corners of the mouth for the whole voiced part (the throat is outside
+  // this mouth-focused frame), the same rhythm as the side view's throat waves
+  const BUZZ_WAVES = 4
+  const buzzWaves = Array.from({ length: BUZZ_WAVES }, () => [-1, 1].map(() => el('path', {}, buzz)))
+  function renderBuzz(t) {
+    buzzWaves.forEach((pair, k) => {
+      const u = (t * 2.4 + k / BUZZ_WAVES) % 1, r = 7 + 15 * u
+      pair.forEach((p, i) => {
+        const s = i ? 1 : -1, x = 200 + s * (62 + r * 0.9)
+        p.setAttribute('d', `M ${f(x)} ${f(200 - r * 0.8)} A ${f(r)} ${f(r)} 0 0 ${i} ${f(x)} ${f(200 + r * 0.8)}`)
+        p.setAttribute('stroke-width', f(3.4 - 1.6 * u))
+        p.setAttribute('opacity', f(Math.min(1, (1 - u) * 1.4)))
+      })
+    })
+  }
   function url(g) { return `url(#${g.getAttribute('id')})` }
 
   // ---------- geometry ----------
@@ -383,7 +399,8 @@ export function createThFrontview(container, options = {}) {
       r.setAttribute('opacity', f(1 - v))
     })
     const sounding = t >= T.soundOn && t <= T.soundOff
-    buzz.setAttribute('opacity', c.voiced && sounding ? f(0.55 + 0.45 * Math.abs(Math.sin(t * 22))) : '0')
+    buzz.setAttribute('opacity', c.voiced && sounding ? '1' : '0')
+    if (c.voiced && sounding) renderBuzz(t)
   }
 
   container.appendChild(svg)

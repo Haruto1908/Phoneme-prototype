@@ -1,6 +1,6 @@
 /** Types for th-sideview.js (copied from Others/videos/tongue_anim, where it is developed and previewed). */
 
-export type ThSound = 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i' | 's' | 'ʌ' | 'ɪ' | 'p'
+export type ThSound = 'θ' | 'ð' | 'ɹ' | 'k' | 'æ' | 't' | 'l' | 'd' | 'n' | 'g' | 'i' | 's' | 'ʌ' | 'ɪ' | 'p' | 'ɛ'
 
 export interface ThPortrait {
   src: string

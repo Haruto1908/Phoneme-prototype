@@ -86,6 +86,7 @@ const ARTICULATION: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
     uh: 'くちを すこし あけて らくに、したは ひくく まんなかに。みじかく「ア」（「アップル」の ア より くちは ちいさく）。',
     ih: 'くちびるを すこし よこに ひいて すこし あける。したは まえに、でも「イー」より ひくく らくに。みじかく「イ」。',
     p: 'くちびるを ぎゅっと とじて いきを ためて、パッと ひらく。こえは ださない（「プ」の ウは いわないよ）。',
+    eh: 'くちを はんぶん あけて、くちびるを すこし よこに。したは まえで すこし ひくく。みじかく「エ」（「エッグ」の エ）。',
   },
   ko: {
     th_voiceless: '혀끝을 이 사이에 살짝 물고, 혀 둘레로 바람을 불어. 목소리는 안 내.',
@@ -103,6 +104,7 @@ const ARTICULATION: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
     uh: '입을 조금만 벌리고 힘을 빼고, 혀는 입 가운데에 낮게 두고 짧게 "어".',
     ih: '입술을 살짝 옆으로 당기고 입을 조금 벌려. 혀는 앞쪽에 두지만 "이-"보다 낮고 편하게. 짧게 "이".',
     p: '입술을 꼭 다물고 바람을 모았다가 "퍽" 하고 열어. 목소리는 안 내 ("프"처럼 "으"를 붙이지 마).',
+    eh: '입을 반쯤 벌리고 입술을 살짝 옆으로 당겨. 혀는 앞쪽에 조금 낮게 두고 짧게 "에".',
   },
   'es-MX': {
     th_voiceless: 'Pon la puntita de la lengua entre los dientes y sopla el aire alrededor. Sin voz.',
@@ -120,6 +122,7 @@ const ARTICULATION: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
     uh: 'Boca un poco abierta y relajada, la lengua baja en el centro: una "a" corta y suave, como en "duck".',
     ih: 'Labios un poco estirados y la boca un poco abierta; la lengua adelante, pero más baja y relajada que en "iii": una "i" corta, como en "fish".',
     p: 'Junta bien los labios, guarda un poco de aire y ábrelos de golpe: un soplo pequeño. Sin voz.',
+    eh: 'Boca medio abierta y labios un poco estirados; la lengua adelante y un poco baja: una "e" corta, como en "egg".',
   },
 }
 

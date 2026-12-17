@@ -54,6 +54,26 @@
       "tongue": { "module": "th", "sound": "d" }
     },
     {
+      "id": "eh",
+      "ipa": "ɛ",
+      "card": "ɛ",
+      "symbols": { "blast": "e", "alt1": "ɛ", "alt2": "ĕ" },
+      "exampleWord": "egg",
+      "cue": "egg",
+      "figure": "assets/figures/egg.jpg",
+      "color": "sun",
+      "audio": "audio/eh.mp3",
+      "audioWindow": [1.0, 2.0],
+      "articulation": "Mouth half open, lips a little spread, tongue forward and a bit low: a short \"eh\", like \"egg\".",
+      "video": "video/avatar_eh.mp4",
+      "poster": "video/avatar_eh.jpg",
+      "speech": [1.25, 1.75],
+      "humanVideo": "video/human_eh.mp4",
+      "humanPoster": "video/human_eh.jpg",
+      "humanSpeech": [0.6, 0.82],
+      "tongue": { "module": "th", "sound": "ɛ" }
+    },
+    {
       "id": "g",
       "ipa": "g",
       "card": "g",

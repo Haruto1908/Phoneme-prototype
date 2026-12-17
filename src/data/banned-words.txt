@@ -9,7 +9,7 @@
 # A word also blocks its simple forms (gun -> guns, gunned; kill -> killing, killer), so the plain word is enough.
 # After editing, run "node scripts/make-words.mjs" to rebuild the dictionary, then rebuild the app.
 #
-# Sources: the lists we reviewed by hand (Dec 7, Dec 11, Dec 14 and Dec 15, 2026, as each new sound unlocked words), and the third-party rude-word list "cuss"
+# Sources: the lists we reviewed by hand (Dec 7, Dec 11, Dec 14, Dec 15 and Dec 17, 2026, as each new sound unlocked words), and the third-party rude-word list "cuss"
 # (npm package cuss, MIT licence), limited to words in the common-word lists the dictionary is built from.
 
 ## Sexual words and private body parts (reviewed by hand)
@@ -17,6 +17,7 @@ aroused bra bras breast breasts buss cock cocks cumming dick dicks erect erotic 
 ho hump humped humping hustler lingerie lust lusty naked nipple nipples nude panties penthouse prick
 pricks screwed screwing sex sexual sexy stripper strippers sultry tampon thong virgin
 indecent
+sexiest sexist undress undressed placenta pregnant rectal
 
 ## Swear words and rude words (reviewed by hand)
 bastard bloody crap cretin cuss cussed damn hell piss sucked sucks urinate urine
@@ -35,6 +36,7 @@ hijacker hijacking hostage kill killed killer killers killing kills murder murde
 sniper stab stabbed thug thugs
 guillotine illicit racketeer sadistic
 kidnap kidnapped scalped
+threat threaten threatened threats
 
 ## Cults and the occult (reviewed by hand)
 cult cults occult satanic
@@ -42,6 +44,7 @@ cult cults occult satanic
 ## Death, illness and body waste (reviewed by hand)
 cyst decease deceased excrete insanity senility
 pus
+dead deaden deadliest deadly death deaths carrion epilepsy leprosy tetanus
 
 ## From the third-party rude-word list (cuss): slurs, swear words, sexual and drug words, and some milder words
 abortion abuse addict addicts anal anus ass asses asshole assholes babe balls banging barf bestial
